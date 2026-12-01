@@ -637,6 +637,8 @@ const mediaHTML = m => {
   return `<figure class="media"><button class="zoom" data-src="${m.src}" aria-label="Enlarge: ${esc(m.cap)}"><img src="${m.src}" alt="${esc(m.cap)}" loading="lazy" decoding="async"></button>${cap}</figure>`;
 };
 
+// show the meta-inference card (with its video) right after PyAIF
+{ const i = PROJECTS.findIndex(p => p.t === 'Active inference with meta-inference'); if (i > 1) PROJECTS.splice(1, 0, PROJECTS.splice(i, 1)[0]); }
 $('#cards').innerHTML = PROJECTS.map(p => `
   <article class="card${p.feature?' feature':''}${!p.feature && p.media.some(m => m.k === 'yt') ? ' wide' : ''}" data-f="${p.f.join(' ')}">
     ${p.media.length ? `<div class="medias${p.media.length > 1 ? ' two' : ''}">${p.media.map(mediaHTML).join('')}</div>` : ''}
