@@ -166,6 +166,13 @@ textarea:focus{border-color:var(--accent)}
 #fab{position:fixed;right:20px;bottom:20px;z-index:55;border-radius:999px;padding:12px 18px;box-shadow:0 10px 30px -10px var(--accent)}
 .mode{font:11px var(--mono);padding:3px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--muted)}
 
+/* lab experiments */
+.exp{display:none}.exp.on{display:block}
+.cmp{display:grid;grid-template-columns:1fr auto auto;gap:8px 18px;font-size:14px;align-items:baseline}
+.cmp b{font-family:var(--mono);font-weight:500;text-align:right}
+.cmp .h{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:right}
+.bench{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+
 /* role lenses */
 .lenses{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
 .lenses button{border:1px solid var(--line2);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:500;text-align:left}
@@ -246,9 +253,16 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 <section id="lab">
   <div class="wrap">
     <div class="eyebrow">01 · Live lab</div>
-    <h2>Watch an active-inference agent find a hidden radio source.</h2>
-    <p class="lead">This runs in your browser — the same idea behind my <a href="https://github.com/Diluna98/active-inference-navigation-agent" target="_blank" rel="noopener">navigation agent</a>. The agent only sees noisy signal strength (RSSI). It keeps a belief over 400 possible source locations and picks each move by minimising <b>expected free energy</b>: a trade-off between learning where the source is and getting closer to it.</p>
+    <h2>Small agents you can poke at.</h2>
+    <p class="lead">Three experiments that run entirely in your browser, each a simplified version of something I work on. Change the settings and watch how the agent's beliefs and choices respond.</p>
+    <div class="lenses" id="exps" role="tablist">
+      <button role="tab" class="on" data-x="search">Find the source<small>Exploration vs exploitation</small></button>
+      <button role="tab" data-x="intent">Read my intent<small>Inferring goals from motion</small></button>
+      <button role="tab" data-x="att">Attention on a budget<small>Deciding what is worth computing</small></button>
+    </div>
 
+    <div class="exp on" data-x="search">
+    <p class="explain" style="margin:0 0 4px">An agent searches for a hidden radio source using only noisy signal strength. It keeps a belief over 400 possible locations and chooses each move by minimising <b>expected free energy</b>, balancing learning where the source is against moving towards it. Based on my <a href="https://github.com/Diluna98/active-inference-navigation-agent" target="_blank" rel="noopener">navigation agent</a>.</p>
     <div class="lab">
       <div class="panel">
         <h3><span>World &amp; belief <span class="mono" style="color:var(--dim);font-weight:400">q(source)</span></span><span class="mode" id="status">ready</span></h3>
@@ -286,8 +300,79 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <div class="legend" style="margin-top:4px"><span><i style="background:var(--accent)"></i>entropy H[q] (nats)</span><span><i style="background:var(--warn)"></i>surprise −ln p(o)</span></div>
         <h3 style="margin:16px 0 4px"><span>Expected free energy per action <span class="mono" style="color:var(--dim);font-weight:400">lower = chosen</span></span></h3>
         <div class="efe" id="efe"></div>
-        <p class="explain">G(π) = −<code>w·InfoGain</code> − <code>E[ln p(o|C)]</code>. Set curiosity to 0 and the agent becomes greedy — it often stalls in ambiguous regions. Raise noise and watch the belief stay diffuse for longer.</p>
+        <div class="bench">
+          <button class="btn" id="bench">Compare curious vs greedy (30 runs each)</button>
+          <div id="benchOut" class="explain" style="margin-top:8px"></div>
+        </div>
+        <p class="explain">G(π) = −<code>w·InfoGain</code> − <code>E[ln p(o|C)]</code>. Set curiosity to 0 and the agent becomes greedy. With a clean sensor, greedy does fine. Curiosity pays off when the sensor is noisy: set σ to 7 or more and run the comparison.</p>
       </div>
+    </div>
+    </div>
+
+    <div class="exp" data-x="intent">
+    <p class="explain" style="margin:0 0 4px">You play the human. <b>Press on the home circle and drag towards any object.</b> From the direction of your movement alone, the agent updates a belief over which object you want. The robot helper starts moving only once it is confident enough. Try faking one way and then switching. A simplified version of the intent recognition in my <a href="https://doi.org/10.1109/ICCRE69951.2026.11593576" target="_blank" rel="noopener">ICCRE 2026 paper</a>.</p>
+    <div class="lab">
+      <div class="panel">
+        <h3><span>Workspace</span><span class="mode" id="iStatus">drag from home</span></h3>
+        <canvas id="intent" width="400" height="300" style="width:100%;aspect-ratio:4/3;display:block;border-radius:10px;background:var(--bg2);touch-action:none;cursor:crosshair"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>your hand &amp; path</span>
+          <span><i style="background:var(--good)"></i>robot helper</span>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="iAuto">▶ Watch a demo reach</button>
+          <button class="btn" id="iReset">Reset</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>What the agent believes</h3>
+        <div class="efe" id="iBars"></div>
+        <div class="readout" style="margin-top:14px">
+          <div><small>Entropy</small><b id="iH">1.39</b></div>
+          <div><small>Robot</small><b id="iR">waiting</b></div>
+          <div><small>Path covered</small><b id="iP">0%</b></div>
+        </div>
+        <div class="sliders">
+          <label>Confidence needed to act <output id="oThr">0.70</output><input type="range" id="iThr" min="0.4" max="0.95" step="0.05" value="0.7"></label>
+          <label>Assumed directness of the human β <output id="oBeta">4</output><input type="range" id="iBeta" min="1" max="10" step="0.5" value="4"></label>
+        </div>
+        <h3 style="margin-bottom:0"><span>Surprise over the reach</span></h3>
+        <canvas id="iChart" width="400" height="90" style="width:100%;height:90px;display:block"></canvas>
+        <p class="explain" id="iResult">The agent assumes people move roughly towards their goal: P(move | goal) ∝ exp(β·cos θ). A sudden change of direction shows up as a spike in surprise.</p>
+      </div>
+    </div>
+    </div>
+
+    <div class="exp" data-x="att">
+    <p class="explain" style="margin:0 0 4px">A robot has three cameras but can only afford to run its person detector on some of them. Between looks, its uncertainty about each pedestrian grows (the circles). The <b>value-of-information</b> scheduler looks where uncertainty about nearby people is highest and adjusts a compute "price" to stay within budget. A round-robin scheduler with the same budget runs on the same pedestrians for comparison. Based on my <a href="https://github.com/Diluna98/rational-attention" target="_blank" rel="noopener">rational-attention</a> project.</p>
+    <div class="lab">
+      <div class="panel">
+        <h3><span>Robot's view <span class="mono" style="color:var(--dim);font-weight:400" id="aShow">value of information</span></span><span class="mode" id="aStatus">paused</span></h3>
+        <canvas id="att" width="400" height="400" style="width:100%;aspect-ratio:1;display:block;border-radius:10px;background:var(--bg2)"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>tracked estimate ± uncertainty</span>
+          <span><i style="background:var(--dim)"></i>true pedestrian</span>
+          <span><i style="background:var(--warn)"></i>camera processed now</span>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="aRun">▶ Run</button>
+          <button class="btn" id="aReset">Restart</button>
+          <span class="seg" id="aMode"><button class="on" data-m="voi">Value of info</button><button data-m="rr">Round-robin</button></span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Same world, two schedulers</h3>
+        <div class="cmp" id="aCmp"></div>
+        <div class="sliders" style="margin-top:14px">
+          <label>Compute budget (% of all cameras every 0.1 s) <output id="oBud">10%</output><input type="range" id="aBud" min="5" max="100" step="5" value="10"></label>
+          <label>Crowd density <output id="oDen">1.5</output><input type="range" id="aDen" min="0.3" max="2.5" step="0.1" value="1.5"></label>
+        </div>
+        <h3 style="margin-bottom:0"><span>Tracking error near the robot (px)</span></h3>
+        <canvas id="aChart" width="400" height="100" style="width:100%;height:100px;display:block"></canvas>
+        <div class="legend" style="margin-top:4px"><span><i style="background:var(--accent)"></i>value of information</span><span><i style="background:var(--accent2)"></i>round-robin</span></div>
+        <p class="explain">Close calls count pedestrians who came within 40 px of the robot while it had lost track of them. With a tight budget, deciding <i>where</i> to look roughly halves the close calls. As the budget grows, both schedulers can afford to look everywhere and the gap closes.</p>
+      </div>
+    </div>
     </div>
   </div>
 </section>
@@ -404,7 +489,7 @@ if (CONFIG.EMAIL) { const m = $('#mail'); m.hidden = false; m.href = 'mailto:' +
     t = t === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem('theme', t); } catch(e){}
-    draw(); drawChart();
+    draw(); drawChart(); if (typeof aDraw === "function" && A) aDraw();
   };
 })();
 
@@ -495,10 +580,11 @@ function precompute() {
     MU[a*N*N + s] = rssi(a % N, (a / N) | 0, s % N, (s / N) | 0);
 }
 function randn() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
-function reset() {
+function reset(cfg) {
   const q = new Float64Array(N*N).fill(1/(N*N));
   let sx, sy, ax, ay;
-  do { sx = Math.floor(Math.random()*N); sy = Math.floor(Math.random()*N); ax = Math.floor(Math.random()*N); ay = Math.floor(Math.random()*N); }
+  if (cfg) [sx, sy, ax, ay] = cfg;
+  else do { sx = Math.floor(Math.random()*N); sy = Math.floor(Math.random()*N); ax = Math.floor(Math.random()*N); ay = Math.floor(Math.random()*N); }
   while (Math.hypot(ax-sx, ay-sy) < 9);
   S = {q, sx, sy, ax, ay, path:[[ax,ay]], t:0, H:[entropy(q)], F:[], done:false, peek:S?S.peek:false, lastO:null, G:null};
   updateUI(); draw(); drawChart();
@@ -616,6 +702,273 @@ function drawChart() {
   line(S.F, css('--warn'), Math.max(8, ...S.F));
 }
 precompute(); reset();
+
+/* ---------- lab tabs ---------- */
+$('#exps').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#exps button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.exp').forEach(x => x.classList.toggle('on', x.dataset.x === b.dataset.x));
+  stop(); aStop();
+  if (b.dataset.x === 'search') { draw(); drawChart(); }
+  if (b.dataset.x === 'att') aDraw();
+};
+
+/* ---------- source search: benchmark ---------- */
+$('#bench').onclick = () => {
+  stop();
+  const r = () => Math.floor(Math.random()*N), cfgs = [];
+  while (cfgs.length < 30) { const c = [r(),r(),r(),r()]; if (Math.hypot(c[2]-c[0], c[3]-c[1]) >= 9) cfgs.push(c); }
+  const w0 = $('#w').value, wc = +w0 > 0 ? +w0 : 1, out = {};
+  for (const w of [wc, 0]) {
+    $('#w').value = w; let found = 0, steps = 0;
+    for (const c of cfgs) { reset(c); while (!S.done) step(); if (Math.hypot(S.ax-S.sx, S.ay-S.sy) <= 1) { found++; steps += S.t; } }
+    out[w] = {found, avg: found ? steps/found : NaN};
+  }
+  $('#w').value = w0; reset();
+  const c = out[wc], g = out[0];
+  $('#benchOut').innerHTML = `Same 30 hidden sources for both. <b>Curious (w=${wc.toFixed(1)})</b>: found ${c.found}/30, ${c.avg.toFixed(1)} steps on average. <b>Greedy (w=0)</b>: found ${g.found}/30, ${isNaN(g.avg)?'–':g.avg.toFixed(1)} steps on average.`;
+};
+
+/* ---------- intent reading ---------- */
+const IC = $('#intent'), ictx = IC.getContext('2d');
+const GOALS = [{n:'A',x:60,y:80},{n:'B',x:150,y:45},{n:'C',x:250,y:45},{n:'D',x:340,y:80}];
+const HOME = {x:200, y:262}, ROBOT0 = {x:372, y:252};
+let I;
+const besselI0 = b => { let s = 0; for (let k = 0; k < 360; k++) s += Math.exp(b*Math.cos(k*Math.PI/180)); return s/360; };
+const prog = (p, g) => Math.max(0, Math.min(1, 1 - Math.hypot(p.x-g.x, p.y-g.y)/Math.hypot(HOME.x-g.x, HOME.y-g.y)));
+function iReset() {
+  I = {P:[.25,.25,.25,.25], hand:{...HOME}, last:{...HOME}, path:[{...HOME}], active:false, done:false, robot:{...ROBOT0}, target:-1, commits:[], surprise:[], auto:null};
+  $('#iStatus').textContent = 'drag from home'; $('#iStatus').style.color = '';
+  $('#iResult').innerHTML = 'The agent assumes people move roughly towards their goal: P(move | goal) ∝ exp(β·cos θ). A sudden change of direction shows up as a spike in surprise.';
+  iUI();
+}
+function iObserve(x, y) {
+  if (I.done) return;
+  I.hand = {x, y}; I.path.push({x, y});
+  const dx = x - I.last.x, dy = y - I.last.y, d = Math.hypot(dx, dy);
+  if (d < 5) return;
+  const b = +$('#iBeta').value;
+  const L = GOALS.map(g => { const gx = g.x - I.last.x, gy = g.y - I.last.y, gd = Math.hypot(gx, gy) || 1; return Math.exp(b*(dx*gx + dy*gy)/(d*gd)); });
+  const pred = I.P.reduce((s, p, i) => s + p*L[i], 0);
+  I.surprise.push(-Math.log(pred/besselI0(b)));
+  let P = I.P.map((p, i) => p*L[i]); const Z = P.reduce((a, c) => a + c, 0);
+  I.P = P.map(p => 0.98*p/Z + 0.005);
+  I.last = {x, y};
+  GOALS.forEach((g, i) => { if (!I.done && Math.hypot(x-g.x, y-g.y) < 20) iFinish(i); });
+  iUI();
+}
+function iFinish(i) {
+  I.done = true; I.active = false; I.auto = null;
+  const last = I.commits[I.commits.length-1];
+  let msg;
+  if (last && last.g === i) {
+    const f = Math.round(100*prog(last.at, GOALS[i]));
+    msg = `You reached for <b>${GOALS[i].n}</b>. The robot locked onto ${GOALS[i].n} when you were <b>${f}%</b> of the way there${I.commits.length > 1 ? `, after changing its mind ${I.commits.length-1} time${I.commits.length > 2 ? 's' : ''}` : ''}.`;
+  } else if (last) msg = `You reached for <b>${GOALS[i].n}</b>, but the robot was heading for ${GOALS[last.g].n}. You fooled it.`;
+  else msg = `You reached for <b>${GOALS[i].n}</b> before the robot was confident enough to move. Lower the confidence threshold to make it act sooner.`;
+  $('#iResult').innerHTML = msg;
+  $('#iStatus').textContent = 'reached ' + GOALS[i].n; $('#iStatus').style.color = css('--good');
+}
+function iUI() {
+  const mx = Math.max(...I.P);
+  $('#iBars').innerHTML = GOALS.map((g, i) => `<div class="row ${I.P[i] === mx ? 'best' : ''}"><span>${g.n}</span><div class="bar"><i style="width:${(100*I.P[i]).toFixed(1)}%"></i></div><b>${I.P[i].toFixed(2)}</b></div>`).join('');
+  $('#iH').textContent = (-I.P.reduce((s, p) => s + p*Math.log(p), 0)).toFixed(2);
+  $('#iR').textContent = I.target < 0 ? 'waiting' : '→ ' + GOALS[I.target].n;
+  const g = GOALS[I.P.indexOf(mx)]; $('#iP').textContent = Math.round(100*prog(I.hand, g)) + '%';
+  // surprise chart
+  const c = $('#iChart'), x = c.getContext('2d'), W = c.width, H = c.height, s = I.surprise;
+  x.clearRect(0, 0, W, H); x.strokeStyle = css('--line'); x.beginPath(); x.moveTo(0, H-1); x.lineTo(W, H-1); x.stroke();
+  if (s.length > 1) { const n = Math.max(s.length, 40), mxs = Math.max(4, ...s); x.strokeStyle = css('--warn'); x.lineWidth = 2; x.beginPath();
+    s.forEach((v, i) => { const X = i/(n-1)*W, Y = H-4 - Math.max(0, v)/mxs*(H-10); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); }
+}
+function iDraw() {
+  const x = ictx, W = IC.width, H = IC.height;
+  x.fillStyle = css('--bg2'); x.fillRect(0, 0, W, H);
+  // home
+  x.setLineDash([4,4]); x.strokeStyle = css('--dim'); x.lineWidth = 1.5; x.beginPath(); x.arc(HOME.x, HOME.y, 18, 0, 7); x.stroke(); x.setLineDash([]);
+  x.fillStyle = css('--dim'); x.font = '11px Inter, sans-serif'; x.textAlign = 'center'; x.fillText('home', HOME.x, HOME.y + 32);
+  // goals
+  const a2 = css('--accent2');
+  GOALS.forEach((g, i) => {
+    x.globalAlpha = 0.15 + 0.85*I.P[i]; x.fillStyle = a2; x.beginPath(); x.arc(g.x, g.y, 18, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.strokeStyle = css('--line2'); x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = css('--fg'); x.font = '600 14px Inter, sans-serif'; x.textBaseline = 'middle'; x.fillText(g.n, g.x, g.y); x.textBaseline = 'alphabetic';
+  });
+  // robot target line
+  if (I.target >= 0) { const g = GOALS[I.target]; x.setLineDash([3,5]); x.strokeStyle = css('--good'); x.lineWidth = 1.5; x.beginPath(); x.moveTo(I.robot.x, I.robot.y); x.lineTo(g.x, g.y + 26); x.stroke(); x.setLineDash([]); }
+  // path + hand
+  x.strokeStyle = css('--accent'); x.lineWidth = 2.5; x.lineJoin = 'round'; x.beginPath();
+  I.path.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke();
+  x.fillStyle = css('--accent'); x.beginPath(); x.arc(I.hand.x, I.hand.y, 8, 0, 7); x.fill();
+  // robot
+  x.fillStyle = css('--good'); x.fillRect(I.robot.x - 9, I.robot.y - 9, 18, 18);
+  x.fillStyle = css('--bg'); x.font = '600 10px Inter, sans-serif'; x.textBaseline = 'middle'; x.fillText('R', I.robot.x, I.robot.y + 1); x.textBaseline = 'alphabetic';
+}
+function iLoop() {
+  requestAnimationFrame(iLoop);
+  if (!document.querySelector('.exp[data-x="intent"]').classList.contains('on')) return;
+  if (I.auto) { const p = I.auto.pts[I.auto.k++]; if (p) iObserve(p.x, p.y); else I.auto = null; }
+  if (I.active || I.auto || I.done) {
+    const mx = Math.max(...I.P), am = I.P.indexOf(mx);
+    if (!I.done && mx >= +$('#iThr').value && am !== I.target) { I.target = am; I.commits.push({g: am, at: {...I.hand}}); iUI(); }
+    if (I.target >= 0) { const g = GOALS[I.target], tx = g.x, ty = g.y + 26, dx = tx - I.robot.x, dy = ty - I.robot.y, d = Math.hypot(dx, dy);
+      if (d > 1) { const v = Math.min(2.2, d); I.robot.x += dx/d*v; I.robot.y += dy/d*v; } }
+  }
+  iDraw();
+}
+const iPos = e => { const r = IC.getBoundingClientRect(); return {x: (e.clientX - r.left)*IC.width/r.width, y: (e.clientY - r.top)*IC.height/r.height}; };
+IC.addEventListener('pointerdown', e => {
+  const p = iPos(e);
+  if (Math.hypot(p.x - HOME.x, p.y - HOME.y) > 28) { $('#iStatus').textContent = 'start on the home circle'; $('#iStatus').style.color = css('--warn'); return; }
+  iReset(); I.active = true; $('#iStatus').textContent = 'tracking…'; IC.setPointerCapture(e.pointerId);
+});
+IC.addEventListener('pointermove', e => { if (I.active && !I.auto) { const p = iPos(e); iObserve(p.x, p.y); } });
+IC.addEventListener('pointerup', () => { if (I.active && !I.done) { I.active = false; $('#iStatus').textContent = 'released'; } });
+$('#iReset').onclick = iReset;
+$('#iAuto').onclick = () => {
+  iReset();
+  const gi = Math.floor(Math.random()*4), g = GOALS[gi], feint = Math.random() < 0.6;
+  let di = gi; while (feint && di === gi) di = Math.floor(Math.random()*4);
+  const d = GOALS[di], c = feint ? {x: HOME.x + (d.x - HOME.x)*0.95, y: HOME.y + (d.y - HOME.y)*0.85} : {x: (HOME.x + g.x)/2 + (Math.random()-.5)*60, y: (HOME.y + g.y)/2};
+  const pts = [], n = 90;
+  for (let k = 1; k <= n; k++) { const t = k/n, u = 1 - t; pts.push({x: u*u*HOME.x + 2*u*t*c.x + t*t*g.x + (Math.random()-.5)*2, y: u*u*HOME.y + 2*u*t*c.y + t*t*g.y + (Math.random()-.5)*2}); }
+  I.auto = {pts, k: 0}; $('#iStatus').textContent = feint ? 'demo: with a feint' : 'demo: direct reach';
+};
+$('#iThr').oninput = e => $('#oThr').textContent = (+e.target.value).toFixed(2);
+$('#iBeta').oninput = e => $('#oBeta').textContent = e.target.value;
+iReset(); iLoop();
+
+/* ---------- attention on a budget ---------- */
+const AC = $('#att'), actx = AC.getContext('2d'), AW = 400, CX = 200, CY = 200, RANGE = 190, DT = 0.1;
+const CAMS = [{n:'front', a:-Math.PI/2}, {n:'right', a:Math.PI/6}, {n:'left', a:5*Math.PI/6}];
+const BATCH = [0, 1, 1.6, 2.1];
+const KINDS = ['voi', 'rr'];
+let A, aTimer = null, aMode = 'voi';
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return Math.abs(d); };
+const camOf = (x, y) => { const a = Math.atan2(y - CY, x - CX); return CAMS.findIndex(c => angDiff(a, c.a) <= Math.PI/3); };
+const bits = m => (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1);
+function aReset() {
+  A = {peds: [], t: 0, id: 0, hist: {voi: [], rr: []},
+       s: {voi: {lp: 0, u: [0,0,0], arr: [0,0,0], lam: [.3,.3,.3], last: [0,0,0], spend: 0, err: 30, close: 0, flash: 0},
+           rr:  {credit: 0, next: 0, u: [0,0,0], arr: [0,0,0], lam: [.3,.3,.3], last: [0,0,0], spend: 0, err: 30, close: 0, flash: 0}}};
+  for (let i = 0; i < 6; i++) aSpawn(true);
+  aUI(); aDraw();
+}
+function aSpawn(inside) {
+  // the robot drives forward, so most people approach from the front
+  const th = Math.random() < 0.65 ? -Math.PI/2 + (Math.random()-.5)*1.2 : Math.random()*2*Math.PI, r = inside ? 80 + Math.random()*120 : 235;
+  const x = CX + r*Math.cos(th), y = CY + r*Math.sin(th);
+  const tx = CX + (Math.random()-.5)*180, ty = CY + (Math.random()-.5)*180, sp = 14 + Math.random()*16, d = Math.hypot(tx-x, ty-y) || 1;
+  const trk = () => ({seen: false, ever: false, ex: 0, ey: 0, vx: 0, vy: 0, tl: 0, nv: true});
+  A.peds.push({id: A.id++, x, y, vx: (tx-x)/d*sp, vy: (ty-y)/d*sp, trk: {voi: trk(), rr: trk()}, close: {voi: false, rr: false}});
+}
+function aPred(T) { const dt = A.t - T.tl; return {x: T.ex + T.vx*dt, y: T.ey + T.vy*dt, v: 9 + Math.pow((T.nv ? 22 : 8)*dt, 2)}; }
+function aLook(k, mask) {
+  const S = A.s[k];
+  for (const p of A.peds) {
+    const c = camOf(p.x, p.y), d = Math.hypot(p.x - CX, p.y - CY);
+    if (c < 0 || !(mask & (1 << c)) || d > RANGE || Math.random() > 0.95) continue;
+    const T = p.trk[k], zx = p.x + randn()*3, zy = p.y + randn()*3;
+    if (T.seen && A.t - T.tl > 0.05) { const dt = A.t - T.tl; T.vx = T.nv ? (zx - T.ex)/dt : 0.5*T.vx + 0.5*(zx - T.ex)/dt; T.vy = T.nv ? (zy - T.ey)/dt : 0.5*T.vy + 0.5*(zy - T.ey)/dt; T.nv = false; }
+    if (!T.ever) { T.ever = true; S.arr[c]++; }
+    T.seen = true; T.ex = zx; T.ey = zy; T.tl = A.t;
+  }
+  for (let c = 0; c < 3; c++) if (mask & (1 << c)) {
+    // learn this camera's arrival rate from new people found since its last look
+    const el = A.t - S.last[c]; if (el > 0) S.lam[c] = 0.85*S.lam[c] + 0.15*S.arr[c]/el;
+    S.arr[c] = 0; S.last[c] = A.t; S.u[c] = 0;
+  }
+  S.flash = mask;
+}
+function aTick() {
+  A.t += DT;
+  const den = +$('#aDen').value, bud = +$('#aBud').value/100, target = bud*BATCH[3];
+  // world
+  if (Math.random() < den*0.9*DT) aSpawn(false);
+  for (const p of A.peds) {
+    if (Math.random() < 0.015) { const r = (Math.random() < .5 ? -1 : 1)*(0.35 + Math.random()*0.5), c = Math.cos(r), s = Math.sin(r); [p.vx, p.vy] = [p.vx*c - p.vy*s, p.vx*s + p.vy*c]; }
+    p.x += p.vx*DT; p.y += (p.vy + 10)*DT;   // +10 px/s: relative motion from driving forward
+  }
+  A.peds = A.peds.filter(p => Math.hypot(p.x - CX, p.y - CY) < 250);
+  // expected number of not-yet-seen people per camera grows with that camera's learned arrival rate
+  for (const k of KINDS) { const S = A.s[k]; for (let c = 0; c < 3; c++) S.u[c] += Math.max(S.lam[c], 0.05)*DT; for (const p of A.peds) { const T = p.trk[k]; if (T.seen && A.t - T.tl > 5) T.seen = false; } }
+  // value-of-information scheduler
+  {
+    const S = A.s.voi, V = [0, 0, 0];
+    for (const p of A.peds) { const T = p.trk.voi; if (!T.seen) continue; const e = aPred(T), c = camOf(e.x, e.y), d = Math.hypot(e.x - CX, e.y - CY); if (c < 0 || d > RANGE) continue; V[c] += Math.exp(-d/80)*Math.min(e.v, 2500)/100; }
+    for (let c = 0; c < 3; c++) V[c] += 5*S.u[c];
+    const price = Math.exp(S.lp); let best = 0, bv = 0;
+    for (let m = 1; m < 8; m++) { const v = [0,1,2].reduce((s, c) => s + (m & (1 << c) ? V[c] : 0), 0) - price*BATCH[bits(m)]; if (v > bv) { bv = v; best = m; } }
+    const cost = BATCH[bits(best)];
+    S.lp = Math.max(-6, Math.min(6, S.lp + 0.04*(cost - target)));
+    S.spend = 0.97*S.spend + 0.03*cost;
+    if (best) aLook('voi', best); else S.flash = 0;
+  }
+  // round-robin with the same budget
+  {
+    const S = A.s.rr; S.credit = Math.min(3, S.credit + target); let m = 0, n = 0;
+    while (S.credit >= BATCH[n+1] - BATCH[n] && n < 3) { S.credit -= BATCH[n+1] - BATCH[n]; m |= 1 << S.next; S.next = (S.next + 1) % 3; n++; }
+    S.spend = 0.97*S.spend + 0.03*BATCH[n];
+    if (m) aLook('rr', m); else S.flash = 0;
+  }
+  // metrics
+  for (const k of KINDS) {
+    const S = A.s[k]; let sum = 0, n = 0;
+    for (const p of A.peds) {
+      const d = Math.hypot(p.x - CX, p.y - CY); if (d > 110) continue;
+      const T = p.trk[k], e = T.seen ? Math.min(60, Math.hypot(aPred(T).x - p.x, aPred(T).y - p.y)) : 60;
+      sum += e; n++;
+      if (d < 40 && (!T.seen || e > 25) && !p.close[k]) { p.close[k] = true; S.close++; }
+    }
+    if (n) S.err = 0.97*S.err + 0.03*(sum/n);
+    if (Math.round(A.t*10) % 5 === 0) { A.hist[k].push(S.err); if (A.hist[k].length > 240) A.hist[k].shift(); }
+  }
+  aUI(); aDraw();
+}
+function aUI() {
+  const v = A.s.voi, r = A.s.rr, b = BATCH[3];
+  const better = (a, c) => a < c - 0.5 ? ' style="color:var(--good)"' : '';
+  $('#aCmp').innerHTML = `<span class="h"></span><span class="h">Value of info</span><span class="h">Round-robin</span>
+    <span>Compute used</span><b>${Math.round(100*v.spend/b)}%</b><b>${Math.round(100*r.spend/b)}%</b>
+    <span>Avg error near robot</span><b${better(v.err, r.err)}>${v.err.toFixed(1)} px</b><b${better(r.err, v.err)}>${r.err.toFixed(1)} px</b>
+    <span>Close calls</span><b${better(v.close, r.close)}>${v.close}</b><b${better(r.close, v.close)}>${r.close}</b>`;
+  $('#aStatus').textContent = aTimer ? `t = ${A.t.toFixed(0)} s` : 'paused';
+  const c = $('#aChart'), x = c.getContext('2d'), W = c.width, H = c.height;
+  x.clearRect(0, 0, W, H); x.strokeStyle = css('--line'); x.beginPath(); x.moveTo(0, H-1); x.lineTo(W, H-1); x.stroke();
+  [['voi', css('--accent')], ['rr', css('--accent2')]].forEach(([k, col]) => { const h = A.hist[k]; if (h.length < 2) return; x.strokeStyle = col; x.lineWidth = 2; x.beginPath();
+    h.forEach((e, i) => { const X = i/239*W, Y = H-4 - Math.min(e, 60)/60*(H-10); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); });
+}
+function aDraw() {
+  const x = actx, S = A.s[aMode];
+  x.fillStyle = css('--bg2'); x.fillRect(0, 0, AW, AW);
+  // camera sectors
+  CAMS.forEach((c, i) => {
+    x.beginPath(); x.moveTo(CX, CY); x.arc(CX, CY, RANGE, c.a - Math.PI/3, c.a + Math.PI/3); x.closePath();
+    x.fillStyle = S.flash & (1 << i) ? css('--warn') : css('--line'); x.globalAlpha = S.flash & (1 << i) ? 0.18 : 0.25; x.fill(); x.globalAlpha = 1;
+    x.strokeStyle = css('--line2'); x.lineWidth = 1; x.stroke();
+    x.fillStyle = css('--dim'); x.font = '11px Inter, sans-serif'; x.textAlign = 'center';
+    x.fillText(c.n, CX + (RANGE + 12)*Math.cos(c.a), CY + (RANGE + 12)*Math.sin(c.a) + 4);
+  });
+  // safety rings
+  x.setLineDash([3,4]); x.strokeStyle = css('--dim'); [110, 40].forEach(r => { x.beginPath(); x.arc(CX, CY, r, 0, 7); x.stroke(); }); x.setLineDash([]);
+  // pedestrians
+  for (const p of A.peds) {
+    x.fillStyle = css('--dim'); x.beginPath(); x.arc(p.x, p.y, 3, 0, 7); x.fill();
+    const T = p.trk[aMode]; if (!T.seen) continue;
+    const e = aPred(T), rad = Math.min(60, Math.sqrt(e.v));
+    x.strokeStyle = css('--accent'); x.lineWidth = 1.5; x.globalAlpha = 0.8; x.beginPath(); x.arc(e.x, e.y, rad, 0, 7); x.stroke(); x.globalAlpha = 1;
+    x.fillStyle = css('--accent'); x.beginPath(); x.arc(e.x, e.y, 2.5, 0, 7); x.fill();
+  }
+  // robot
+  x.fillStyle = css('--good'); x.fillRect(CX - 8, CY - 8, 16, 16);
+}
+function aStop() { clearInterval(aTimer); aTimer = null; $('#aRun').textContent = '▶ Run'; if (A) aUI(); }
+$('#aRun').onclick = () => { if (aTimer) return aStop(); aTimer = setInterval(aTick, 100); $('#aRun').textContent = '❚❚ Pause'; };
+$('#aReset').onclick = () => { aReset(); };
+$('#aMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; aMode = b.dataset.m; document.querySelectorAll('#aMode button').forEach(x => x.classList.toggle('on', x === b)); $('#aShow').textContent = aMode === 'voi' ? 'value of information' : 'round-robin'; aDraw(); };
+$('#aBud').oninput = e => $('#oBud').textContent = e.target.value + '%';
+$('#aDen').oninput = e => $('#oDen').textContent = (+e.target.value).toFixed(1);
+aReset();
 
 /* ============ AI ASSISTANT ============ */
 let KB = [];
