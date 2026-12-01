@@ -92,6 +92,12 @@
       "text": "D. A. Warnakulasuriya, K. Mikhaylov and O. L. A. López, 14th International Congress on Ultra Modern Telecommunications and Control Systems, 2022. An empirical study of the energy performance of a Bluetooth Low Energy IoT device powered by wireless power transfer. It is their most cited paper with 14 citations."
     },
     {
+      "id": "under-review",
+      "title": "Papers under review (submitted 2026)",
+      "url": "https://github.com/Diluna98",
+      "text": "Diluna has three papers submitted in 2026 and currently under review: 'Rational Attention Under a Compute Budget: Energy-Efficient Pedestrian Awareness for Mobile Robots', submitted to IEEE Robotics and Automation Letters (RA-L), related to the rational-attention repository; 'Resource-Rational Metacontrol of Belief Resolution and Planning Depth', submitted to AAMAS, related to the neural metacontrol repository; and 'Bounded Rational Robot: Runtime Adaptation of Belief Resolution for Robotic Decision Making', submitted to ICRA, related to the meta-inference repository. These are submissions, not yet accepted publications."
+    },
+    {
       "id": "metrics",
       "title": "Publication metrics",
       "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
