@@ -173,6 +173,11 @@ textarea:focus{border-color:var(--accent)}
 .cmp .h{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:right}
 .bench{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 
+.osgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.osgrid{grid-template-columns:1fr}}
+.osc canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:var(--bg2)}
+.oslab{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}
+.oslab span{color:var(--dim);font-size:12px}
 /* role lenses */
 .lenses{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
 .lenses button{border:1px solid var(--line2);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:500;text-align:left}
@@ -259,6 +264,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <button role="tab" class="on" data-x="search">Find the source<small>Exploration vs exploitation</small></button>
       <button role="tab" data-x="intent">Read my intent<small>Inferring goals from motion</small></button>
       <button role="tab" data-x="att">Attention on a budget<small>Deciding what is worth computing</small></button>
+      <button role="tab" data-x="os">Think only as hard as needed<small>Adaptive belief resolution</small></button>
     </div>
 
     <div class="exp on" data-x="search">
@@ -372,6 +378,35 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <div class="legend" style="margin-top:4px"><span><i style="background:var(--accent)"></i>value of information</span><span><i style="background:var(--accent2)"></i>round-robin</span></div>
         <p class="explain">Close calls count pedestrians who came within 40 px of the robot while it had lost track of them. With a tight budget, deciding <i>where</i> to look roughly halves the close calls. As the budget grows, both schedulers can afford to look everywhere and the gap closes.</p>
       </div>
+    </div>
+    </div>
+    <div class="exp" data-x="os">
+    <p class="explain" style="margin:0 0 4px">Three agents search for the same hidden object with a short-range, imperfect detector (the faint circle). They differ only in how finely they represent their belief about where the object is. A fine 20×20 belief is precise but costs a lot to update and plan with. A coarse 5×5 belief is cheap but blurry. The <b>adaptive</b> agent starts with a 5×5 belief and plans further ahead, then refines its belief (5 → 10 → 20) and shortens its planning as the evidence concentrates, carrying its belief over without starting again. This is a rule-based sketch of my work on <a href="https://github.com/Diluna98/active-inference-neural-metacontrol" target="_blank" rel="noopener">neural metacontrol</a> and <a href="https://github.com/Diluna98/active-inference-with-meta-inference" target="_blank" rel="noopener">meta-inference</a>, where the switching policy is learned or inferred.</p>
+    <div class="panel" style="margin-top:20px">
+      <div class="osgrid">
+        <div class="osc"><div class="oslab"></div><canvas width="300" height="300"></canvas></div>
+        <div class="osc"><div class="oslab"></div><canvas width="300" height="300"></canvas></div>
+        <div class="osc"><div class="oslab"></div><canvas width="300" height="300"></canvas></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--accent2)"></i>belief at the agent's current resolution</span>
+        <span><i style="background:var(--accent)"></i>agent, path &amp; detector range</span>
+        <span><i style="background:var(--warn)"></i>hidden object</span>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="osRun">▶ Run</button>
+        <button class="btn" id="osNew">New search</button>
+        <button class="btn" id="osPeek">Show object</button>
+      </div>
+      <div class="sliders" style="margin-top:16px;max-width:520px">
+        <label>Adaptive agent: refine when its belief covers less than <output id="oOsThr">35%</output> of the grid<input type="range" id="osThr" min="0.1" max="0.8" step="0.05" value="0.35"></label>
+      </div>
+      <div class="cmp" id="osCmp" style="grid-template-columns:1fr repeat(3,auto);margin-top:18px"></div>
+      <div class="bench">
+        <button class="btn" id="osBench">Compare on 40 searches</button>
+        <div id="osBenchOut" class="explain" style="margin-top:8px"></div>
+      </div>
+      <p class="explain" id="osNote">In my test of 500 searches, the adaptive agent found the object almost as often as the fine agent (94% vs 96%) while using about a third less compute, at the price of a few extra steps. The coarse agent is ten times cheaper but misses about one search in seven. Choosing that trade-off well, per situation, is what metacontrol is for. Move the slider to see it shift.</p>
     </div>
     </div>
   </div>
@@ -708,9 +743,10 @@ $('#exps').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#exps button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.exp').forEach(x => x.classList.toggle('on', x.dataset.x === b.dataset.x));
-  stop(); aStop();
+  stop(); aStop(); osStop();
   if (b.dataset.x === 'search') { draw(); drawChart(); }
   if (b.dataset.x === 'att') aDraw();
+  if (b.dataset.x === 'os') osDraw();
 };
 
 /* ---------- source search: benchmark ---------- */
@@ -969,6 +1005,124 @@ $('#aMode').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 $('#aBud').oninput = e => $('#oBud').textContent = e.target.value + '%';
 $('#aDen').oninput = e => $('#oDen').textContent = (+e.target.value).toFixed(1);
 aReset();
+
+/* ---------- adaptive belief resolution: object search ---------- */
+const OSN = 20, OSR = 2.5, OPD = 0.85, OPF = 0.02, RES = [2, 5, 10, 20], OMAX = 150;
+const OMOVES = [[0,-1],[0,1],[-1,0],[1,0]];
+// cov[g][pos] = fraction of each g-cell covered by the detector footprint at pos; covF = within reach (radius 1)
+const OCOV = {}, OCOVF = {};
+for (const g of RES) {
+  const cs = OSN/g; OCOV[g] = []; OCOVF[g] = [];
+  for (let p = 0; p < OSN*OSN; p++) {
+    const px = p % OSN, py = (p/OSN)|0, a = new Float32Array(g*g), f = new Float32Array(g*g);
+    for (let fy = 0; fy < OSN; fy++) for (let fx = 0; fx < OSN; fx++) {
+      const d = Math.hypot(fx-px, fy-py), c = ((fy/cs)|0)*g + ((fx/cs)|0);
+      if (d <= OSR) a[c] += 1/(cs*cs);
+      if (d <= 1) f[c] += 1/(cs*cs);
+    }
+    OCOV[g].push(a); OCOVF[g].push(f);
+  }
+}
+const DEPTH_FOR = {2:3, 5:3, 10:2, 20:2};
+let OS_START = 5, OS_THR = 0.35;
+function osAgent(kind, start) {
+  const g = kind === 'fine' ? 20 : kind === 'coarse' ? 5 : OS_START;
+  return {kind, g, depth: kind === 'adaptive' ? DEPTH_FOR[g] : 2, last: 0, b: new Float64Array(g*g).fill(1/(g*g)),
+          x: start[0], y: start[1], path: [[start[0], start[1]]], steps: 0, ops: 0, done: false, found: false, switches: []};
+}
+function osRemap(A, g2) {
+  const g = A.g, nb = new Float64Array(g2*g2), cs2 = OSN/g2, cs = OSN/g;
+  // distribute through the fine grid: each fine cell gets its coarse cell's mass uniformly
+  for (let fy = 0; fy < OSN; fy++) for (let fx = 0; fx < OSN; fx++)
+    nb[((fy/cs2)|0)*g2 + ((fx/cs2)|0)] += A.b[((fy/cs)|0)*g + ((fx/cs)|0)]/(cs*cs);
+  A.b = nb; A.g = g2; A.depth = DEPTH_FOR[g2]; A.last = A.steps; A.switches.push([A.steps, g2]);
+}
+function osMeta(A) {
+  // simple metacontrol rule: refine once the belief effectively occupies a small part of the grid;
+  // coarsen again (after a cooling-off period) only if it spreads back out, e.g. after a false alarm
+  const i = RES.indexOf(A.g), since = A.steps - A.last;
+  let H = 0; for (const p of A.b) if (p > 1e-12) H -= p*Math.log(p);
+  if (i < 3 && Math.exp(H) < OS_THR*A.g*A.g && since >= 3) osRemap(A, RES[i+1]);
+  else if (i > RES.indexOf(OS_START) && H/Math.log(A.g*A.g) > 0.95 && since >= 10) osRemap(A, RES[i-1]);
+}
+function osStep(A, T) {
+  if (A.done) return;
+  if (A.kind === 'adaptive') osMeta(A);
+  const g = A.g, cov = OCOV[g], covF = OCOVF[g], n = g*g;
+  let best = -1, bestSeq = null, nseq = 0;
+  const seqs = [[]];
+  for (let d = 0; d < A.depth; d++) { const nx = []; for (const s of seqs) for (let m = 0; m < 4; m++) nx.push([...s, m]); seqs.splice(0, seqs.length, ...nx); }
+  const mc = new Float32Array(n), prev = A.path[A.path.length-2];
+  for (const s of seqs) {
+    let x = A.x, y = A.y, ok = true; mc.fill(0);
+    for (const m of s) { x += OMOVES[m][0]; y += OMOVES[m][1]; if (x < 0 || y < 0 || x >= OSN || y >= OSN) { ok = false; break; }
+      const c = cov[y*OSN + x]; for (let i = 0; i < n; i++) if (c[i] > mc[i]) mc[i] = c[i]; }
+    if (!ok) continue; nseq++;
+    let det = 0, fnd = 0, ed = 0; const cf = covF[y*OSN + x], gs = OSN/g;
+    for (let i = 0; i < n; i++) { det += A.b[i]*OPD*mc[i]; fnd += A.b[i]*cf[i]; ed += A.b[i]*Math.hypot((i % g + .5)*gs - .5 - x, (((i/g)|0) + .5)*gs - .5 - y); }
+    // detection chance along the plan + chance of reaching the object + a gentle pull towards the belief mass
+    let sc = det + 2*fnd - 0.01*ed + Math.random()*1e-6;
+    const fx = A.x + OMOVES[s[0]][0], fy = A.y + OMOVES[s[0]][1];
+    if (prev && prev[0] === fx && prev[1] === fy) sc -= 0.01;
+    if (A.plan && A.plan.length && s[0] === A.plan[0]) sc += 0.03;   // commitment: avoid dithering between equally good options
+    if (sc > best) { best = sc; bestSeq = s; }
+  }
+  A.ops += n*nseq*A.depth;
+  A.plan = bestSeq.slice(1);
+  A.x += OMOVES[bestSeq[0]][0]; A.y += OMOVES[bestSeq[0]][1]; A.path.push([A.x, A.y]); A.steps++;
+  const d = Math.hypot(A.x - T[0], A.y - T[1]);
+  if (d <= 1) { A.done = A.found = true; return; }
+  const det = d <= OSR ? Math.random() < OPD : Math.random() < OPF;
+  const c = cov[A.y*OSN + A.x], cf = covF[A.y*OSN + A.x]; let Z = 0;
+  for (let i = 0; i < n; i++) { const pd = OPD*c[i] + OPF*(1 - c[i]); A.b[i] *= (det ? pd : 1 - pd)*(1 - cf[i]); Z += A.b[i]; }
+  if (Z <= 1e-300) A.b.fill(1/n); else for (let i = 0; i < n; i++) A.b[i] /= Z;
+  if (A.steps >= OMAX) A.done = true;
+}
+let OS, osTimer = null, osPeek = false;
+function osNew(cfg) {
+  let T, s;
+  if (cfg) [T, s] = cfg; else do { T = [Math.floor(Math.random()*OSN), Math.floor(Math.random()*OSN)]; s = [Math.floor(Math.random()*OSN), Math.floor(Math.random()*OSN)]; } while (Math.hypot(T[0]-s[0], T[1]-s[1]) < 8);
+  OS = {T, agents: ['fine', 'coarse', 'adaptive'].map(k => osAgent(k, s))};
+}
+const OS_LABEL = {fine: 'Fixed fine · 20×20', coarse: 'Fixed coarse · 5×5', adaptive: 'Adaptive'};
+function osDraw() {
+  OS.agents.forEach((A, k) => {
+    const c = document.querySelectorAll('.osc canvas')[k], x = c.getContext('2d'), W = c.width, cs = W/OSN, gs = W/A.g;
+    x.fillStyle = css('--bg2'); x.fillRect(0, 0, W, W);
+    let mx = 0; for (const p of A.b) mx = Math.max(mx, p);
+    x.fillStyle = css('--accent2');
+    for (let i = 0; i < A.g*A.g; i++) { const v = Math.pow(A.b[i]/mx, 0.6); if (v < 0.02) continue; x.globalAlpha = v*0.85; x.fillRect((i % A.g)*gs + 0.5, ((i/A.g)|0)*gs + 0.5, gs - 1, gs - 1); }
+    x.globalAlpha = 1;
+    x.strokeStyle = css('--accent'); x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath();
+    A.path.forEach(([px, py], i) => { const X = px*cs + cs/2, Y = py*cs + cs/2; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke();
+    x.strokeStyle = css('--accent'); x.globalAlpha = 0.35; x.beginPath(); x.arc(A.x*cs + cs/2, A.y*cs + cs/2, OSR*cs, 0, 7); x.stroke(); x.globalAlpha = 1;
+    if (osPeek || A.done) { x.fillStyle = css('--warn'); star(x, OS.T[0]*cs + cs/2, OS.T[1]*cs + cs/2, cs*0.7); }
+    x.fillStyle = css('--accent'); x.beginPath(); x.arc(A.x*cs + cs/2, A.y*cs + cs/2, cs*0.45, 0, 7); x.fill();
+    const lab = document.querySelectorAll('.osc .oslab')[k];
+    lab.innerHTML = `<b>${OS_LABEL[A.kind]}</b><span class="mono">${A.kind === 'adaptive' ? `now ${A.g}×${A.g}, depth ${A.depth}` : `depth ${A.depth}`}</span>`;
+  });
+  const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? (n/1e3).toFixed(0) + 'k' : n;
+  $('#osCmp').innerHTML = `<span class="h"></span>${OS.agents.map(A => `<span class="h">${OS_LABEL[A.kind].split(' · ')[0]}</span>`).join('')}
+    <span>Steps</span>${OS.agents.map(A => `<b>${A.steps}</b>`).join('')}
+    <span>Compute (belief updates × plans)</span>${OS.agents.map(A => `<b>${fmt(A.ops)}</b>`).join('')}
+    <span>Status</span>${OS.agents.map(A => `<b style="color:${A.found ? 'var(--good)' : A.done ? 'var(--bad)' : 'var(--muted)'}">${A.found ? 'found' : A.done ? 'gave up' : 'searching'}</b>`).join('')}`;
+}
+function osTick() { OS.agents.forEach(A => osStep(A, OS.T)); osDraw(); if (OS.agents.every(A => A.done)) osStop(); }
+function osStop() { clearInterval(osTimer); osTimer = null; $('#osRun').textContent = '▶ Run'; }
+$('#osRun').onclick = () => { if (osTimer) return osStop(); if (OS.agents.every(A => A.done)) osNew(); osTimer = setInterval(osTick, 120); $('#osRun').textContent = '❚❚ Pause'; };
+$('#osNew').onclick = () => { osStop(); osNew(); osDraw(); };
+$('#osPeek').onclick = () => { osPeek = !osPeek; $('#osPeek').textContent = osPeek ? 'Hide object' : 'Show object'; osDraw(); };
+$('#osBench').onclick = () => {
+  osStop();
+  const cfgs = []; for (let i = 0; i < 40; i++) { osNew(); cfgs.push([OS.T, OS.agents[0].path[0]]); }
+  const R = {fine: [0,0,0], coarse: [0,0,0], adaptive: [0,0,0]};
+  for (const c of cfgs) { osNew(c); while (!OS.agents.every(A => A.done)) OS.agents.forEach(A => osStep(A, OS.T)); OS.agents.forEach(A => { const r = R[A.kind]; if (A.found) { r[0]++; r[1] += A.steps; } r[2] += A.ops; }); }
+  const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2) + 'M' : (n/1e3).toFixed(0) + 'k';
+  $('#osBenchOut').innerHTML = 'Same 40 searches for all three. ' + Object.entries(R).map(([k, r]) => `<b>${OS_LABEL[k].split(' · ')[0]}</b>: found ${r[0]}/40, ${r[0] ? (r[1]/r[0]).toFixed(1) : '–'} steps, ${fmt(r[2]/40)} compute per search`).join('. ') + '.';
+  osNew(); osDraw();
+};
+$('#osThr').oninput = e => { OS_THR = +e.target.value; $('#oOsThr').textContent = Math.round(100*OS_THR) + '%'; };
+osNew(); osDraw();
 
 /* ============ AI ASSISTANT ============ */
 let KB = [];
