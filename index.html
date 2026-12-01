@@ -1392,7 +1392,8 @@ function addMsg(role, text, src, actions) {
   const d = document.createElement('div'); d.className = 'msg ' + role;
   if (role === 'bot') d.innerHTML = md(text); else d.textContent = text;
   if (src && src.length) { const s = document.createElement('div'); s.className = 'src';
-    s.innerHTML = src.map(c => `<a href="${c.url}" target="_blank" rel="noopener">${esc(c.title.length>42?c.title.slice(0,40)+'…':c.title)}</a>`).join(''); d.appendChild(s); }
+    const label = t => { const p = t.split('/'); t = p.length > 2 ? p[0] + ' › ' + p[p.length - 1] : t; return t.length > 46 ? t.slice(0, 44) + '…' : t; };
+    s.innerHTML = src.map(c => `<a href="${c.url}" target="_blank" rel="noopener" title="${esc(c.title)}">${esc(label(c.title))}</a>`).join(''); d.appendChild(s); }
   (actions || []).filter(a => ACTIONS[a]).forEach(a => { const b = document.createElement('button'); b.className = 'btn act'; b.textContent = ACTIONS[a][0] + ' →';
     b.onclick = () => { const t = ACTIONS[a][1]; if (t.startsWith('#')) $(t).scrollIntoView({behavior: 'smooth'}); else { document.querySelector(`#exps button[data-x="${t}"]`).click(); $('#lab').scrollIntoView({behavior: 'smooth'}); } };
     d.appendChild(b); });
