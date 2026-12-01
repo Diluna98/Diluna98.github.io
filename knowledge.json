@@ -1,0 +1,137 @@
+{
+  "owner": "Diluna Adeesha Warnakulasuriya",
+  "chunks": [
+    {
+      "id": "profile",
+      "title": "Profile",
+      "url": "https://github.com/Diluna98",
+      "text": "Diluna Adeesha Warnakulasuriya is a Doctoral Researcher at the University of Turku in Turku, Finland. Their research focuses on robotics, active inference and autonomous systems. Diluna builds agents that reason and act under uncertainty, and Diluna releases their research as tested, documented open-source Python software."
+    },
+    {
+      "id": "focus",
+      "title": "Research focus",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "Their core research theme is active inference: agents that minimise variational free energy to infer hidden states and select actions by expected free energy, which balances information gain (epistemic value) against preferred outcomes (pragmatic value). Diluna applies it to human-robot collaboration, human intent recognition in smart manufacturing, RSSI-based navigation, object search, and metacontrol, where an agent decides how much computation to spend on its own beliefs and plans."
+    },
+    {
+      "id": "pyaif",
+      "title": "PyAIF (pyaif-toolkit)",
+      "url": "https://github.com/Diluna98/python_active_inference",
+      "text": "PyAIF, published on PyPI as pyaif-toolkit, is an active-inference toolkit for Python that Diluna authored. It constructs agents with factorised discrete hidden states and either categorical or continuous observations. It provides single-step (shallow) inference, deep temporal inference, policy evaluation, action selection, and parameter-learning hooks. It has documentation hosted on GitHub Pages and was demonstrated on a Franka Emika Panda robot arm at the ASL Lab, University of Turku. Version 0.2 adds domain-independent continuous-observation inference."
+    },
+    {
+      "id": "metacontrol",
+      "title": "Active Inference Neural Metacontrol",
+      "url": "https://github.com/Diluna98/active-inference-neural-metacontrol",
+      "text": "Neural metacontrol learns to adapt belief resolution and planning depth during object search in a 20 x 20 workspace. Belief resolution gamma is chosen from 2, 5, 10 or 20 and planning depth from 1, 2 or 3, giving 12 allocations. Offline, allocations are evaluated with matched one-step counterfactual transitions and reference-relative fitted Q-learning. At runtime an ensemble of three independently trained networks gives a conservative value estimate (mean minus 0.5 times standard deviation). The controller minimises predicted task regret plus computational cost in seconds plus switching and Jensen-Shannon belief-transfer penalties. It includes pretrained ensembles, training tools and planning baselines."
+    },
+    {
+      "id": "metainference",
+      "title": "Active Inference with Meta-Inference",
+      "url": "https://github.com/Diluna98/active-inference-with-meta-inference",
+      "text": "A hierarchical active-inference system for adaptive model representation. A task-level agent performs continuous-observation RSSI navigation while a meta-level agent selects the spatial resolution (2x2, 5x5, 10x10 or 20x20) of the task agent's source-location model, using an RSSI Fisher-information proxy, policy-averaged surprise, state-inference latency and compute availability. Each switch rebuilds the PyAIF model and remaps the deep temporal belief into the new grid without resetting it. MIT licensed with continuous integration."
+    },
+    {
+      "id": "navigation",
+      "title": "Active-Inference Navigation Agent",
+      "url": "https://github.com/Diluna98/active-inference-navigation-agent",
+      "text": "A continuous-observation active-inference agent built with PyAIF that navigates toward an unknown radio-frequency source using position and RSSI measurements. Observations are x position, y position and RSSI; hidden states are x cell, y cell and source cell. It uses Gaussian likelihoods, shallow state and policy inference, filtered receding-horizon planning over multi-step policies, deterministic reproducible scenarios and optional parallel policy evaluation. MIT licensed with CI."
+    },
+    {
+      "id": "rational-attention",
+      "title": "Rational Attention",
+      "url": "https://github.com/Diluna98/rational-attention",
+      "text": "Budgeted camera attention for a mobile robot with three cameras and one person detector. Every 0.1 seconds a scheduler decides which camera images the detector processes, batched or separately, so pedestrians the robot may run into stay well tracked while average compute stays within budget. It uses a constant-velocity Kalman filter per pedestrian, a value-of-information score for looking at each tracked pedestrian, an estimate of not-yet-detected pedestrians per camera, and a price on compute that adapts like a market price to hold the budget."
+    },
+    {
+      "id": "research-assistant",
+      "title": "Local AI Research Assistant and GPU Workload Agent",
+      "url": "https://github.com/Diluna98/research-assistant",
+      "text": "A local AI research assistant and agentic GPU workload diagnostics tool running on Ollama with Qwen3 4B Instruct on an NVIDIA RTX 4050 laptop GPU. It processes PDFs, chunks and indexes them, and answers questions using hybrid retrieval combining BM25 keyword search and semantic embeddings with Reciprocal Rank Fusion, citing pages and chunks. The GPU agent uses tool calling to monitor utilisation, memory, temperature, power and clocks, decode NVIDIA clock events, benchmark inference, compare baselines and detect performance regressions. It has structured logging, automated tests and Docker packaging."
+    },
+    {
+      "id": "rssi-localization",
+      "title": "RSSI Localization Agent",
+      "url": "https://github.com/Diluna98/rssi-localization-agent",
+      "text": "An end-to-end indoor localization project that estimates a receiver's 2D position from RSSI measurements from fixed anchors. It generates synthetic data with a log-distance path loss model, compares classical trilateration baselines with neural network regression in PyTorch, evaluates localization error in metres, and wraps the model as a reusable inference agent with configs, scripts and tests."
+    },
+    {
+      "id": "cicd",
+      "title": "Engineering practice",
+      "url": "https://github.com/Diluna98/ci-cd-final-project",
+      "text": "Their repositories follow software engineering practice: packaged Python projects with pyproject configuration, automated tests, GitHub Actions continuous integration, Docker, reproducible deterministic simulations, configuration files and documentation sites. Diluna completed IBM's Continuous Integration and Continuous Delivery course project, implementing a full CI/CD pipeline for a Python application."
+    },
+    {
+      "id": "pub-iccre-2026",
+      "title": "Towards Self-Supervised Intent Recognition in Human-Robot Collaboration using Active Inference (ICCRE 2026)",
+      "url": "https://doi.org/10.1109/ICCRE69951.2026.11593576",
+      "text": "D. A. Warnakulasuriya, J. Plosila and H. Haghbayan. Published at the 2026 11th International Conference on Control and Robotics Engineering (ICCRE), Kyoto, Japan, pages 191 to 198. It uses active inference for self-supervised recognition of human intent in human-robot collaboration and is the citation for the PyAIF toolkit."
+    },
+    {
+      "id": "pub-techrxiv-2025",
+      "title": "Adaptive Probabilistic Inference of Human Intentions in Smart Manufacturing via Discrete Active Inference (TechRxiv 2025)",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "D. A. Warnakulasuriya, J. Plosila and H. Haghbayan, TechRxiv preprint, 2025. It applies discrete active inference to adaptively infer human intentions in smart manufacturing settings."
+    },
+    {
+      "id": "pub-iccre-2025",
+      "title": "Energy-Efficient Path Planning in Uneven Terrains Using Adaptive Reinforcement Learning (ICCRE 2025)",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "D. A. Warnakulasuriya, J. Plosila and H. Haghbayan, 10th International Conference on Control and Robotics Engineering, 2025. It uses adaptive reinforcement learning for energy-efficient robot path planning over uneven terrain."
+    },
+    {
+      "id": "pub-icumt-2023",
+      "title": "Empirical Characterization of Wireless Connectivity Performance for Cognitive Edge IoT Nodes (ICUMT 2023)",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "D. A. Warnakulasuriya and K. Mikhaylov, 15th International Congress on Ultra Modern Telecommunications and Control Systems, 2023. An empirical study characterising wireless connectivity performance for cognitive edge IoT nodes."
+    },
+    {
+      "id": "pub-icumt-2022",
+      "title": "Wireless Power Transfer for Bluetooth Low Energy Based IoT Device: An Empirical Study of Energy Performance (ICUMT 2022)",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "D. A. Warnakulasuriya, K. Mikhaylov and O. L. A. López, 14th International Congress on Ultra Modern Telecommunications and Control Systems, 2022. An empirical study of the energy performance of a Bluetooth Low Energy IoT device powered by wireless power transfer. It is their most cited paper with 14 citations."
+    },
+    {
+      "id": "metrics",
+      "title": "Publication metrics",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "According to Google Scholar Diluna has 5 publications, 15 citations, h-index 1 and i10-index 1. Diluna has published at ICCRE (2025, 2026) and ICUMT (2022, 2023), and on TechRxiv. Co-authors include J. Plosila and H. Haghbayan at the University of Turku, K. Mikhaylov, and Onel L. Alcaraz López of the Centre for Wireless Communications, University of Oulu."
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "url": "https://github.com/Diluna98",
+      "text": "Technical skills shown in their work: Python, PyTorch, NumPy-style scientific computing, active inference, POMDPs, Bayesian inference and variational free energy, reinforcement learning including fitted Q-learning, Kalman filtering, planning under uncertainty, robotics with the Franka Emika Panda, mobile robot perception scheduling, LLM applications with Ollama, retrieval-augmented generation with hybrid BM25 and embedding search, tool-calling agents, GPU profiling and benchmarking, wireless communication, Bluetooth Low Energy, IoT, RSSI localization, wireless power transfer, Docker, CI/CD with GitHub Actions, automated testing and open-source packaging on PyPI."
+    },
+    {
+      "id": "contact",
+      "title": "Contact",
+      "url": "https://github.com/Diluna98",
+      "text": "The best ways to reach or follow Diluna are GitHub (github.com/Diluna98) and Google Scholar. Diluna is based in Turku, Finland, at the University of Turku."
+    },
+    {
+      "id": "role-agentic",
+      "title": "Fit: Agentic Systems & Applications Engineer",
+      "url": "https://github.com/Diluna98/research-assistant",
+      "text": "For agentic systems engineer roles (agent frameworks that set up environments, launch HPC or GPU workloads and find performance bottlenecks), Diluna has built the core already. The research-assistant repository contains a tool-calling LLM agent for GPU workload diagnostics that collects GPU telemetry (utilisation, memory, temperature, power, clocks), decodes NVIDIA clock events, benchmarks LLM inference, compares against baselines, detects performance regressions and produces evidence-based diagnoses from structured logs, with automated tests and Docker. PyAIF is an agent framework Diluna authored, with multi-step planning and persistent belief state (memory). Research on metacontrol and rational attention is about agents deciding which action or tool is worth its compute cost. Gaps not shown in public repositories: a systems language such as C, C++, Rust or Go; Slurm or Kubernetes; multi-node GPU execution; GPU kernel work."
+    },
+    {
+      "id": "role-perf",
+      "title": "Fit: Inference and performance optimization engineer",
+      "url": "https://github.com/Diluna98/active-inference-neural-metacontrol",
+      "text": "For inference or performance optimization roles, Diluna offers GPU profiling and telemetry, automated inference benchmarking and regression detection (research-assistant), and research on quality versus compute trade-offs. Neural metacontrol chooses model fidelity and planning depth at runtime to minimise task regret plus compute time, which corresponds to adaptive inference budgets or dynamic model routing in industry. Meta-inference switches model resolution using latency and compute availability without losing state. Rational attention decides every 100 ms which detector calls to run, batched or separately, to hold an average compute budget with an adaptive compute price, the same problem as request batching and scheduling in model serving. Gaps not shown publicly: C++, CUDA, HIP or Triton kernels, serving frameworks such as vLLM, SGLang or TensorRT-LLM, quantization, KV-cache management, speculative decoding and multi-GPU inference."
+    },
+    {
+      "id": "role-research",
+      "title": "Fit: Research scientist in decision-making, robotics or embodied AI",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "For research scientist roles in planning under uncertainty, reinforcement learning or robotics, Diluna brings a doctoral research programme with publications at ICCRE 2025 and 2026, ICUMT 2022 and 2023 and a TechRxiv preprint; POMDP and active-inference planning; reinforcement learning including adaptive RL for path planning and fitted Q-learning; uncertainty estimation with Bayesian beliefs, Kalman filters and conservative ensembles; hierarchical decision-making through meta-inference; real-robot work on a Franka Emika Panda arm; and human-robot interaction through intent recognition. Research code is documented, tested and released on PyPI. Not yet shown: publications at NeurIPS, ICRA or RSS, ROS 2 and C++."
+    },
+    {
+      "id": "translation",
+      "title": "Research terms in industry language",
+      "url": "https://github.com/Diluna98",
+      "text": "Active inference in industry terms: an agent that keeps a probabilistic model of its environment, updates it from data, and chooses actions that both achieve goals and reduce uncertainty, so it knows what it doesn't know and decides when to gather more information before acting. Expected free energy is a single score per action combining information gain and expected reward, a principled explore-exploit trade-off similar to active learning. A belief state is the agent's memory of what it cannot observe directly. Surprise or variational free energy measures prediction mismatch and works as a drift or anomaly signal. Metacontrol means deciding how much compute to spend on each decision, like adaptive inference budgets or model routing. Value of information means running an expensive model only when its output is worth the cost, like cost-aware scheduling and batching. Receding-horizon planning is re-planning after every step, like model-predictive control."
+    }
+  ]
+}

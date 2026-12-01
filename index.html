@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diluna Warnakulasuriya — Agents under uncertainty</title>
+<meta name="description" content="Diluna Warnakulasuriya, Doctoral Researcher at the University of Turku. Active inference, robotics and autonomous systems. Interactive lab, research, and an AI assistant grounded in my work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#10131a; --card:#141822; --line:#232a38; --line2:#2e3748;
+  --fg:#e8ecf3; --muted:#98a2b3; --dim:#6b7588;
+  --accent:#7cc4ff; --accent2:#a78bfa; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --glow:rgba(124,196,255,.12);
+  --radius:14px; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+:root[data-theme="light"]{
+  --bg:#f7f8fb; --bg2:#eef1f6; --card:#ffffff; --line:#e1e6ee; --line2:#cfd6e2;
+  --fg:#111827; --muted:#4b5563; --dim:#6b7280;
+  --accent:#0b6bcb; --accent2:#6d28d9; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --glow:rgba(11,107,203,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,36px);margin:10px 0 12px}
+.lead{color:var(--muted);max-width:680px;margin:0}
+section{padding:88px 0;border-top:1px solid var(--line)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:500;transition:.15s}
+.btn:hover{border-color:var(--accent);text-decoration:none}
+.btn.primary{background:var(--accent);color:#06121f;border-color:var(--accent)}
+:root[data-theme="light"] .btn.primary{color:#fff}
+.chip{display:inline-block;font:500 12px/1 var(--mono);padding:6px 9px;border:1px solid var(--line2);border-radius:999px;color:var(--muted);background:var(--bg2)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{font-weight:700;color:var(--fg);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-block}
+.navlinks{display:flex;gap:18px;margin-left:auto;font-size:14px}
+.navlinks a{color:var(--muted)} .navlinks a:hover{color:var(--fg);text-decoration:none}
+.iconbtn{border:1px solid var(--line2);background:var(--card);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+@media(max-width:820px){.navlinks{display:none}}
+
+/* hero */
+.hero{padding:84px 0 64px;position:relative}
+.hero:before{content:"";position:absolute;inset:-200px 0 auto;height:600px;background:radial-gradient(600px 300px at 70% 30%,var(--glow),transparent 70%);pointer-events:none}
+.hero h1{font-size:clamp(36px,6vw,64px);font-weight:700;max-width:900px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(17px,2vw,20px);color:var(--muted);margin:20px 0 32px;max-width:720px}
+.ask{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:8px 8px 8px 16px;max-width:720px;box-shadow:0 10px 40px -20px var(--accent)}
+.ask:focus-within{border-color:var(--accent)}
+.ask input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:16px;padding:8px 0}
+.ask .spark{color:var(--accent);font-family:var(--mono)}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-width:760px}
+.suggest button{background:none;border:1px dashed var(--line2);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px}
+.suggest button:hover{color:var(--fg);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:56px;max-width:820px}
+.stat{border-left:2px solid var(--line2);padding:4px 0 4px 14px}
+.stat b{display:block;font-size:28px;font-weight:700}
+.stat span{color:var(--dim);font-size:13px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;margin-top:36px}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#world{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:var(--bg2);image-rendering:pixelated}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sliders{display:grid;gap:14px;margin:6px 0 18px}
+.sliders label{display:grid;grid-template-columns:1fr auto;font-size:13px;color:var(--muted);gap:4px}
+.sliders input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.sliders output{font-family:var(--mono);color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#06121f}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.readout div{background:var(--bg2);border-radius:10px;padding:10px}
+.readout small{display:block;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.readout b{font-family:var(--mono);font-size:17px;font-weight:500}
+#chart{width:100%;height:120px;display:block}
+.efe{font:13px/1.5 var(--mono);display:grid;gap:5px;margin-top:6px}
+.efe .row{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:8px}
+.efe .bar{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.efe .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent2);border-radius:4px}
+.efe .row.best b{color:var(--good)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.explain{font-size:14px;color:var(--muted);margin-top:14px}
+.explain code{font-family:var(--mono);color:var(--fg);font-size:13px}
+
+/* systems */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}
+.filters button{border:1px solid var(--line2);background:none;color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13px}
+.filters button.on{border-color:var(--accent);color:var(--fg);background:var(--glow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card h3{font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card .shows{font-size:13.5px;color:var(--fg);background:var(--bg2);border-radius:10px;padding:10px 12px}
+.card .shows b{color:var(--accent);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.card .links{display:flex;gap:14px;font-size:13.5px}
+.card.feature{grid-column:1/-1;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card))}
+.card.hide{display:none}
+
+/* research */
+.thread{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0 40px}
+@media(max-width:800px){.thread{grid-template-columns:1fr}}
+.thread div{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--card)}
+.thread small{font:500 11px var(--mono);color:var(--accent2);letter-spacing:.1em;text-transform:uppercase}
+.thread h3{font-size:17px;margin:6px 0}
+.thread p{margin:0;color:var(--muted);font-size:14px}
+.pubs{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+.pub{display:grid;grid-template-columns:64px 1fr auto;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.pub .yr{font-family:var(--mono);color:var(--dim)}
+.pub h4{margin:0 0 4px;font-size:16px;font-weight:600}
+.pub p{margin:0;color:var(--muted);font-size:13.5px}
+.pub .cit{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+@media(max-width:600px){.pub{grid-template-columns:1fr}.pub .cit{text-align:left}}
+
+/* fit */
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+@media(max-width:900px){.fit{grid-template-columns:1fr}}
+textarea{width:100%;min-height:240px;resize:vertical;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;color:var(--fg);font:14px/1.55 Inter,sans-serif;padding:14px;outline:0}
+textarea:focus{border-color:var(--accent)}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 18px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--good));width:0;transition:width .6s}
+.match{display:grid;gap:8px}
+.match .m{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14px;align-items:start}
+.match .m .dot{width:8px;height:8px;border-radius:50%;margin-top:8px}
+.match .m p{margin:0;color:var(--muted);font-size:13px}
+.empty{color:var(--dim);font-size:14px}
+
+/* chat */
+#chat{position:fixed;right:20px;bottom:20px;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));background:var(--card);border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);display:flex;flex-direction:column;z-index:60;transform:translateY(20px) scale(.98);opacity:0;pointer-events:none;transition:.2s}
+#chat.open{transform:none;opacity:1;pointer-events:auto}
+@media(max-width:500px){#chat{right:16px;left:16px;width:auto;bottom:16px}}
+.chead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chead b{font-size:15px}
+.chead small{display:block;color:var(--dim);font-size:12px}
+.chead .iconbtn{margin-left:auto}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14.5px;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--accent);color:#06121f;border-bottom-right-radius:4px}
+:root[data-theme="light"] .msg.user{color:#fff}
+.msg.bot{align-self:flex-start;background:var(--bg2);border-bottom-left-radius:4px}
+.msg .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;white-space:normal}
+.msg .src a{font:12px var(--mono);border:1px solid var(--line2);padding:3px 8px;border-radius:999px;color:var(--muted)}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.2}}
+.cform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.cform input{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;color:var(--fg);padding:10px 12px;font:inherit;font-size:14px;outline:0}
+.cform input:focus{border-color:var(--accent)}
+#fab{position:fixed;right:20px;bottom:20px;z-index:55;border-radius:999px;padding:12px 18px;box-shadow:0 10px 30px -10px var(--accent)}
+.mode{font:11px var(--mono);padding:3px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--muted)}
+
+/* role lenses */
+.lenses{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
+.lenses button{border:1px solid var(--line2);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:500;text-align:left}
+.lenses button small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
+.lenses button.on{border-color:var(--accent);color:var(--fg);background:var(--glow)}
+.lens{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.lens .pitch{font-size:clamp(17px,2vw,20px);font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.lens .why{color:var(--muted);margin:0 0 20px;font-size:15px}
+.req{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:0;border-top:1px solid var(--line)}
+.req > div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.req .rq{font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.req .rq:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--good)}
+.req .rq.partial:before{background:var(--warn)}
+.req .rq.gap:before{background:var(--line2);border:1px solid var(--dim)}
+.req .ev{color:var(--muted)}
+.req .ev a{font:12.5px var(--mono);white-space:nowrap}
+.lens .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;font-size:13px;color:var(--dim)}
+.lens .foot .k{display:inline-flex;gap:6px;align-items:center}
+.lens .foot .k i{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media(max-width:700px){.req{grid-template-columns:1fr}.req > div.rq{border-bottom:0;padding-bottom:2px}.req > div.ev{padding-top:0;padding-left:18px}}
+.glossary{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.glossary summary{cursor:pointer;padding:16px 20px;font-weight:600;font-size:15px}
+.glossary dl{margin:0;padding:0 20px 12px;display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+.glossary dt,.glossary dd{margin:0;padding:12px 12px 12px 0;border-top:1px solid var(--line);font-size:14.5px}
+.glossary dt{font-family:var(--mono);font-size:13.5px;color:var(--accent2)}
+.glossary dd{color:var(--muted)}
+@media(max-width:700px){.glossary dl{grid-template-columns:1fr}.glossary dd{border-top:0;padding-top:0}}
+.card .ind{font-size:13.5px;color:var(--fg);border-left:2px solid var(--accent2);padding:2px 0 2px 10px}
+.card .ind b{color:var(--accent2);font-weight:600}
+.thread .ind{display:block;margin-top:10px;font-size:13px;color:var(--fg)}
+.thread .ind b{color:var(--accent)}
+
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.reveal{opacity:0;transform:translateY(14px);transition:.6s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>Diluna Warnakulasuriya</a>
+    <div class="navlinks">
+      <a href="#roles">For your role</a><a href="#lab">Live lab</a><a href="#systems">Systems</a><a href="#research">Research</a><a href="#fit">Fit check</a>
+    </div>
+    <button class="iconbtn" id="theme" aria-label="Toggle colour theme" title="Toggle theme">◐</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">Agentic AI · Performance-aware ML systems · Robotics research</div>
+    <h1 style="margin-top:18px">I build AI agents that <em>plan, use tools, and spend compute where it pays off.</em></h1>
+    <p class="sub">Doctoral Researcher at the University of Turku. My research on decision-making under uncertainty powers practical systems: tool-calling LLM agents that profile GPUs and catch performance regressions, compute-budgeted perception for robots, and an open-source agent framework on PyPI. Don't read a bio. Pick a role, ask my AI, or run the agent below.</p>
+    <form class="ask" id="heroAsk">
+      <span class="spark">›_</span>
+      <input id="heroQ" placeholder="Ask my AI about my research, code or experience…" aria-label="Ask a question">
+      <button class="btn primary" type="submit">Ask</button>
+    </form>
+    <div class="suggest" id="suggest">
+      <button>Fit for an agentic systems engineer role?</button>
+      <button>GPU performance and benchmarking experience?</button>
+      <button>Experience with LLMs and RAG?</button>
+      <button>Explain active inference in industry terms</button>
+      <button>What has Diluna published?</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="8">0</b><span>open-source systems, tested &amp; CI-backed</span></div>
+      <div class="stat"><b data-count="5">0</b><span>papers · robotics, ML &amp; IoT venues</span></div>
+      <div class="stat"><b>PyPI</b><span>agent framework I authored &amp; maintain</span></div>
+      <div class="stat"><b>Robot</b><span>deployed on a Franka Panda arm</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="roles">
+  <div class="wrap">
+    <div class="eyebrow">01 · Research → industry</div>
+    <h2>What I bring to your team, in your terms.</h2>
+    <p class="lead">Choose the role you're hiring for. Each line pairs a typical requirement with work you can open and check. Gaps are listed honestly.</p>
+    <div class="lenses" id="lenses" role="tablist"></div>
+    <div class="lens" id="lens"></div>
+    <details class="glossary">
+      <summary>Translator: research terms in plain engineering language</summary>
+      <dl id="gloss"></dl>
+    </details>
+  </div>
+</section>
+
+<section id="lab">
+  <div class="wrap">
+    <div class="eyebrow">02 · Live lab</div>
+    <h2>Watch an active-inference agent find a hidden radio source.</h2>
+    <p class="lead">This runs in your browser — the same idea behind my <a href="https://github.com/Diluna98/active-inference-navigation-agent" target="_blank" rel="noopener">navigation agent</a>. The agent only sees noisy signal strength (RSSI). It keeps a belief over 400 possible source locations and picks each move by minimising <b>expected free energy</b>: a trade-off between learning where the source is and getting closer to it.</p>
+
+    <div class="lab">
+      <div class="panel">
+        <h3><span>World &amp; belief <span class="mono" style="color:var(--dim);font-weight:400">q(source)</span></span><span class="mode" id="status">ready</span></h3>
+        <canvas id="world" width="400" height="400"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--accent2)"></i>belief mass</span>
+          <span><i style="background:var(--accent)"></i>agent &amp; path</span>
+          <span><i style="background:var(--warn)"></i>true source (hidden)</span>
+          <span><i style="border:2px solid var(--good)"></i>best guess (MAP)</span>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="run">▶ Run</button>
+          <button class="btn" id="step">Step</button>
+          <button class="btn" id="reset">New source</button>
+          <button class="btn" id="peek">Show source</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Agent internals</h3>
+        <div class="readout">
+          <div><small>Steps</small><b id="rSteps">0</b></div>
+          <div><small>Belief entropy</small><b id="rH">–</b></div>
+          <div><small>Last RSSI</small><b id="rO">–</b></div>
+        </div>
+        <div class="sliders">
+          <label>Curiosity (epistemic weight) <output id="oW">1.0</output><input type="range" id="w" min="0" max="3" step="0.1" value="1"></label>
+          <label>Sensor noise σ (dB) <output id="oS">4</output><input type="range" id="sig" min="1" max="10" step="0.5" value="4"></label>
+          <label style="grid-template-columns:1fr auto;align-items:center">Planning depth
+            <span class="seg" id="depth"><button class="on" data-d="1">1 step</button><button data-d="2">2 steps</button></span>
+          </label>
+        </div>
+        <h3 style="margin-bottom:0"><span>Entropy &amp; surprise over time</span></h3>
+        <canvas id="chart" width="400" height="120"></canvas>
+        <div class="legend" style="margin-top:4px"><span><i style="background:var(--accent)"></i>entropy H[q] (nats)</span><span><i style="background:var(--warn)"></i>surprise −ln p(o)</span></div>
+        <h3 style="margin:16px 0 4px"><span>Expected free energy per action <span class="mono" style="color:var(--dim);font-weight:400">lower = chosen</span></span></h3>
+        <div class="efe" id="efe"></div>
+        <p class="explain">G(π) = −<code>w·InfoGain</code> − <code>E[ln p(o|C)]</code>. Set curiosity to 0 and the agent becomes greedy — it often stalls in ambiguous regions. Raise noise and watch the belief stay diffuse for longer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="systems">
+  <div class="wrap">
+    <div class="eyebrow">03 · Systems I&rsquo;ve built</div>
+    <h2>Research that ships as software.</h2>
+    <p class="lead">Each project is packaged, tested and reproducible. Filter by what you care about.</p>
+    <div class="filters" id="filters">
+      <button class="on" data-f="all">All</button>
+      <button data-f="ai">Active inference</button>
+      <button data-f="robotics">Robotics</button>
+      <button data-f="ml">ML &amp; LLMs</button>
+      <button data-f="wireless">Wireless &amp; IoT</button>
+    </div>
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<section id="research">
+  <div class="wrap">
+    <div class="eyebrow">04 · Research</div>
+    <h2>One question, three scales.</h2>
+    <p class="lead">How should an autonomous system decide what to believe, what to do, and how much computation to spend deciding?</p>
+    <div class="thread">
+      <div><small>Perceive</small><h3>Infer hidden intent</h3><p>Discrete active inference to recognise human intentions in collaboration and smart manufacturing — self-supervised, adaptive, probabilistic.</p><span class="ind"><b>In industry:</b> intent and anomaly detection that learns on the job, without labelled data.</span></div>
+      <div><small>Act</small><h3>Plan under uncertainty</h3><p>Expected-free-energy planning for RSSI navigation and object search; reinforcement learning for energy-efficient paths over rough terrain.</p><span class="ind"><b>In industry:</b> agents that decide when to gather more information and when to act.</span></div>
+      <div><small>Meta</small><h3>Budget the thinking</h3><p>Meta-inference and neural metacontrol that adapt belief resolution, planning depth and sensing to the compute available.</p><span class="ind"><b>In industry:</b> compute-aware inference that sizes models and planning to fit a latency or cost budget.</span></div>
+    </div>
+    <ul class="pubs" id="pubs"></ul>
+    <p style="margin-top:20px"><a class="btn" href="https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar profile ↗</a></p>
+  </div>
+</section>
+
+<section id="fit">
+  <div class="wrap">
+    <div class="eyebrow">05 · Fit check</div>
+    <h2>Hiring? Paste your job description.</h2>
+    <p class="lead">I'll map its requirements onto evidence from my actual work — and be honest about the gaps. Runs entirely in your browser; nothing is sent anywhere.</p>
+    <div class="fit">
+      <div class="panel">
+        <textarea id="jd" placeholder="e.g. We're looking for a Research Engineer with strong Python and PyTorch, experience in reinforcement learning or probabilistic modelling, robotics (ROS a plus), Docker and CI/CD…"></textarea>
+        <div class="controls"><button class="btn primary" id="analyse">Analyse fit</button></div>
+        <div class="controls" id="samples" style="margin-top:8px;font-size:13px;color:var(--dim);align-items:center">Try a sample:
+          <button class="chip" data-s="agentic">Agentic systems</button><button class="chip" data-s="perf">Inference performance</button><button class="chip" data-s="research">Research scientist</button></div>
+      </div>
+      <div class="panel" id="fitOut">
+        <h3>Result</h3>
+        <p class="empty">Results appear here: matched skills with the project or paper that proves each one, and requirements I don't yet cover.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Diluna Adeesha Warnakulasuriya · Turku, Finland</span>
+    <span style="display:flex;gap:16px">
+      <a href="https://github.com/Diluna98" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+      <a href="https://pypi.org/project/pyaif-toolkit/" target="_blank" rel="noopener">PyPI</a>
+      <a id="mail" hidden>Email</a>
+    </span>
+  </div>
+</footer>
+
+<button class="btn primary" id="fab">✦ Ask my AI</button>
+<aside id="chat" aria-label="AI assistant">
+  <div class="chead">
+    <div><b>Ask about Diluna's work</b><small id="modeLbl">Grounded in my papers &amp; repositories</small></div>
+    <button class="iconbtn" id="close" aria-label="Close">✕</button>
+  </div>
+  <div id="log"></div>
+  <form class="cform" id="cform"><input id="cq" placeholder="Ask anything…" autocomplete="off"><button class="btn primary">Send</button></form>
+</aside>
+
+<script>
+/* ============ CONFIG ============
+   AI_ENDPOINT: URL of the deployed Cloudflare Worker in /worker (proxies Claude).
+   Leave empty to run the assistant in offline retrieval mode (no API cost). */
+const CONFIG = {
+  AI_ENDPOINT: "",
+  EMAIL: ""            // optional public contact email
+};
+
+/* ---------- utilities ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+$('#yr').textContent = new Date().getFullYear();
+if (CONFIG.EMAIL) { const m = $('#mail'); m.hidden = false; m.href = 'mailto:' + CONFIG.EMAIL; }
+
+/* theme */
+(() => {
+  let t = null; try { t = localStorage.getItem('theme'); } catch(e){}
+  if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  $('#theme').onclick = () => {
+    t = t === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('theme', t); } catch(e){}
+    draw(); drawChart();
+  };
+})();
+
+/* reveal + counters */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll('section .wrap > *').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+document.querySelectorAll('[data-count]').forEach(el => {
+  const n = +el.dataset.count; let i = 0;
+  const t = setInterval(() => { el.textContent = ++i; if (i >= n) clearInterval(t); }, 900 / n);
+});
+
+/* ============ PROJECTS & PUBLICATIONS ============ */
+const PROJECTS = [
+  {f:['ai','robotics'], feature:true, t:'PyAIF — active inference toolkit for Python', u:'https://github.com/Diluna98/python_active_inference', extra:[['Docs','https://diluna98.github.io/python_active_inference/'],['PyPI','https://pypi.org/project/pyaif-toolkit/'],['Robot demo','https://youtu.be/4YzYsFVc6bE']],
+   d:'A library for building active-inference agents with factorised discrete states and categorical or continuous observations: shallow and deep temporal inference, policy evaluation, action selection and parameter learning. Deployed on a Franka Emika Panda arm at the ASL Lab.',
+   s:'Turning research maths into a documented, versioned library other researchers can install and cite.', tags:['Python','POMDPs','Variational inference','PyPI','Franka Panda']},
+  {f:['ai','robotics','ml'], t:'Neural metacontrol for active inference', u:'https://github.com/Diluna98/active-inference-neural-metacontrol',
+   d:'Learns when to sharpen beliefs and how far to plan during object search. Fitted Q-learning on counterfactual transitions; a 3-network ensemble gives conservative value estimates at runtime.',
+   s:'Trading off task performance against compute — the core problem of deployable autonomy.', tags:['PyTorch','Fitted Q-learning','Ensembles','Planning']},
+  {f:['ai','wireless'], t:'Active inference with meta-inference', u:'https://github.com/Diluna98/active-inference-with-meta-inference',
+   d:'A meta-level agent picks the spatial resolution of the task agent\'s world model on the fly (2×2 → 20×20), remapping deep temporal beliefs without resetting them.',
+   s:'Hierarchical Bayesian design; self-adapting model complexity.', tags:['Hierarchical inference','Fisher information','CI','MIT']},
+  {f:['ai','wireless'], t:'Active-inference navigation agent', u:'https://github.com/Diluna98/active-inference-navigation-agent',
+   d:'Navigates toward an unknown RF source from position + RSSI using Gaussian likelihoods and receding-horizon planning. The live lab above is a simplified version.',
+   s:'Continuous-observation active inference in a realistic sensing task.', tags:['PyAIF','RSSI','Receding horizon','Reproducible sims']},
+  {f:['robotics','ml'], t:'Rational attention for robot cameras', u:'https://github.com/Diluna98/rational-attention',
+   d:'Every 0.1 s decides which of three cameras the person detector should process so pedestrians stay tracked within a compute budget — Kalman tracking, value of information and an adaptive compute price.',
+   s:'Perception scheduling under resource constraints, from first principles.', tags:['Kalman filter','Value of information','Mobile robotics']},
+  {f:['ml'], t:'Local AI research assistant & GPU agent', u:'https://github.com/Diluna98/research-assistant',
+   d:'Fully local LLM (Qwen3 4B on Ollama) answering questions over research PDFs with hybrid BM25 + embedding retrieval fused by RRF, plus a tool-calling agent that profiles GPU workloads and detects performance regressions.',
+   s:'Practical LLM engineering: RAG, tool use, benchmarking, tests and Docker.', tags:['LLMs','RAG','Tool calling','Ollama','Docker']},
+  {f:['ml','wireless'], t:'RSSI localization agent', u:'https://github.com/Diluna98/rssi-localization-agent',
+   d:'End-to-end indoor localization: physics-based synthetic data, trilateration baselines and PyTorch regression, evaluated in metres of error.',
+   s:'Clean ML workflow on noisy, physics-informed data.', tags:['PyTorch','Path-loss model','Evaluation']},
+  {f:['ml'], t:'CI/CD pipeline project', u:'https://github.com/Diluna98/ci-cd-final-project',
+   d:'IBM Continuous Integration & Delivery course project: automated testing, linting and pipeline definitions for a Python service.',
+   s:'Engineering discipline that carries into every research repo.', tags:['CI/CD','Testing','Pipelines']}
+];
+const PUBS = [
+  {y:2026, t:'Towards Self-Supervised Intent Recognition in Human-Robot Collaboration using Active Inference', a:'D. A. Warnakulasuriya, J. Plosila, H. Haghbayan', v:'ICCRE 2026 · Kyoto, Japan · pp. 191–198', u:'https://doi.org/10.1109/ICCRE69951.2026.11593576', c:null},
+  {y:2025, t:'Adaptive Probabilistic Inference of Human Intentions in Smart Manufacturing via Discrete Active Inference', a:'D. A. Warnakulasuriya, J. Plosila, H. Haghbayan', v:'TechRxiv preprint', u:null, c:null},
+  {y:2025, t:'Energy-Efficient Path Planning in Uneven Terrains Using Adaptive Reinforcement Learning', a:'D. A. Warnakulasuriya, J. Plosila, H. Haghbayan', v:'ICCRE 2025', u:null, c:1},
+  {y:2023, t:'Empirical Characterization of Wireless Connectivity Performance for Cognitive Edge IoT Nodes', a:'D. A. Warnakulasuriya, K. Mikhaylov', v:'ICUMT 2023', u:null, c:null},
+  {y:2022, t:'Wireless Power Transfer for Bluetooth Low Energy Based IoT Device: An Empirical Study of Energy Performance', a:'D. A. Warnakulasuriya, K. Mikhaylov, O. L. A. López', v:'ICUMT 2022', u:null, c:14}
+];
+const SCHOLAR = 'https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en';
+
+// How each project reads to an industry hiring manager (same order as PROJECTS)
+const IND = [
+  'Designed and shipped an agent framework as a product: clean API, docs, versioned PyPI releases, running on real robot hardware.',
+  'A learned controller that picks model fidelity and planning depth per decision to minimise error plus compute cost, i.e. adaptive inference budgets, with ensemble uncertainty for safe choices.',
+  'A supervisor that watches latency, compute availability and information value, then hot-swaps the worker model\'s resolution without losing state.',
+  'An uncertainty-aware agent that balances exploring and exploiting, with reproducible simulation and parallel policy evaluation.',
+  'A cost-aware scheduler that decides every 100 ms which inference calls to run, batched or separate, to hold a compute budget. The same problem as request batching in model serving.',
+  'An agent for GPU workload diagnostics: a tool-calling LLM collects telemetry, benchmarks inference, compares against baselines and flags performance regressions. Plus a RAG pipeline with citations.',
+  'A complete ML pipeline: data generation, classical baseline vs neural model, metric-driven evaluation, packaged inference agent.',
+  'Production habits: automated tests, linting and delivery pipelines.'
+];
+PROJECTS.forEach((p,i) => p.ind = IND[i]);
+
+$('#cards').innerHTML = PROJECTS.map(p => `
+  <article class="card${p.feature?' feature':''}" data-f="${p.f.join(' ')}">
+    <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
+    <div class="ind"><b>In industry terms:</b> ${esc(p.ind)}</div>
+    <div class="shows"><b>Demonstrates:</b> ${esc(p.s)}</div>
+    <div class="tags">${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+    <div class="links"><a href="${p.u}" target="_blank" rel="noopener">Code ↗</a>${(p.extra||[]).map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div>
+  </article>`).join('');
+$('#filters').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('#cards .card').forEach(c => c.classList.toggle('hide', b.dataset.f !== 'all' && !c.dataset.f.includes(b.dataset.f)));
+};
+$('#pubs').innerHTML = PUBS.map(p => `
+  <li class="pub"><span class="yr">${p.y}</span>
+    <div><h4><a href="${p.u||SCHOLAR}" target="_blank" rel="noopener" style="color:inherit">${esc(p.t)}</a></h4><p>${esc(p.a)} · ${esc(p.v)}</p></div>
+    <span class="cit">${p.c ? p.c + ' citation' + (p.c>1?'s':'') : ''}</span></li>`).join('');
+
+/* ============ LIVE LAB: active inference source search ============ */
+const N = 20, P0 = -40, PLE = 2.2;
+const ACTS = [['North',0,-1],['South',0,1],['West',-1,0],['East',1,0]];
+let S; // state
+const rssi = (ax, ay, sx, sy) => P0 - 10 * PLE * Math.log10(Math.max(Math.hypot(ax - sx, ay - sy), 0.5));
+let MU = null; // precomputed mean RSSI for each (agent cell, source cell)
+function precompute() {
+  MU = new Float32Array(N*N*N*N);
+  for (let a = 0; a < N*N; a++) for (let s = 0; s < N*N; s++)
+    MU[a*N*N + s] = rssi(a % N, (a / N) | 0, s % N, (s / N) | 0);
+}
+function randn() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
+function reset() {
+  const q = new Float64Array(N*N).fill(1/(N*N));
+  let sx, sy, ax, ay;
+  do { sx = Math.floor(Math.random()*N); sy = Math.floor(Math.random()*N); ax = Math.floor(Math.random()*N); ay = Math.floor(Math.random()*N); }
+  while (Math.hypot(ax-sx, ay-sy) < 9);
+  S = {q, sx, sy, ax, ay, path:[[ax,ay]], t:0, H:[entropy(q)], F:[], done:false, peek:S?S.peek:false, lastO:null, G:null};
+  updateUI(); draw(); drawChart();
+}
+const entropy = q => { let h = 0; for (const p of q) if (p > 1e-300) h -= p*Math.log(p); return h; };
+const sig = () => +$('#sig').value, wE = () => +$('#w').value;
+let depth = 1;
+
+function observe() {
+  const s = sig(), o = rssi(S.ax, S.ay, S.sx, S.sy) + s*randn();
+  const a = (S.ay*N + S.ax)*N*N; let Z = 0;
+  const q = S.q;
+  for (let i = 0; i < N*N; i++) { const d = o - MU[a+i]; q[i] *= Math.exp(-d*d/(2*s*s)); Z += q[i]; }
+  const pO = Z / (Math.sqrt(2*Math.PI)*s);
+  for (let i = 0; i < N*N; i++) q[i] /= Z;
+  S.lastO = o; S.F.push(-Math.log(Math.max(pO,1e-300)));
+  S.H.push(entropy(q));
+}
+// expected free energy of standing at cell (x,y) under belief q
+function efe(x, y, q) {
+  const s = sig(), a = (y*N + x)*N*N; let m = 0, m2 = 0, pref = 0;
+  for (let i = 0; i < N*N; i++) { const mu = MU[a+i], p = q[i]; m += p*mu; m2 += p*mu*mu; pref += p * (-(mu-P0)*(mu-P0)/200); }
+  const v = Math.max(m2 - m*m, 0);
+  const info = 0.5*Math.log(1 + v/(s*s));          // Gaussian approx. of expected information gain
+  return {G: -(wE()*info) - pref, info, pref};
+}
+const inside = (x,y) => x >= 0 && y >= 0 && x < N && y < N;
+function plan() {
+  const res = ACTS.map(([name,dx,dy]) => {
+    const x = S.ax+dx, y = S.ay+dy;
+    if (!inside(x,y)) return {name, G:Infinity};
+    let e = efe(x,y,S.q), G = e.G;
+    if (depth === 2) {
+      let best = Infinity;
+      for (const [,dx2,dy2] of ACTS) { const x2 = x+dx2, y2 = y+dy2; if (inside(x2,y2)) best = Math.min(best, efe(x2,y2,S.q).G); }
+      G += 0.9*best;
+    }
+    // small penalty for revisiting the last cell keeps the demo from dithering
+    const prev = S.path[S.path.length-2]; if (prev && prev[0]===x && prev[1]===y) G += 0.15;
+    return {name, dx, dy, G, info:e.info, pref:e.pref};
+  });
+  return res;
+}
+function step() {
+  if (S.done) return;
+  if (S.t === 0 && S.F.length === 0) observe();
+  const opts = plan(); S.G = opts;
+  const best = opts.reduce((a,b) => b.G < a.G ? b : a);
+  S.ax += best.dx; S.ay += best.dy; S.path.push([S.ax,S.ay]); S.t++;
+  observe();
+  if (Math.hypot(S.ax-S.sx, S.ay-S.sy) <= 1 || S.t >= 150) { S.done = true; stop(); }
+  updateUI(); draw(); drawChart();
+}
+let timer = null;
+function stop() { clearInterval(timer); timer = null; $('#run').textContent = '▶ Run'; }
+$('#run').onclick = () => { if (timer) return stop(); if (S.done) reset(); $('#run').textContent = '❚❚ Pause'; timer = setInterval(step, 140); };
+$('#step').onclick = () => { stop(); step(); };
+$('#reset').onclick = () => { stop(); reset(); };
+$('#peek').onclick = () => { S.peek = !S.peek; $('#peek').textContent = S.peek ? 'Hide source' : 'Show source'; draw(); };
+$('#w').oninput = e => $('#oW').textContent = (+e.target.value).toFixed(1);
+$('#sig').oninput = e => $('#oS').textContent = e.target.value;
+$('#depth').onclick = e => { const b = e.target.closest('button'); if (!b) return; depth = +b.dataset.d; document.querySelectorAll('#depth button').forEach(x => x.classList.toggle('on', x===b)); };
+
+function mapCell() { let k = 0; for (let i = 1; i < N*N; i++) if (S.q[i] > S.q[k]) k = i; return [k % N, (k / N) | 0, S.q[k]]; }
+function updateUI() {
+  $('#rSteps').textContent = S.t;
+  $('#rH').textContent = S.H[S.H.length-1].toFixed(2);
+  $('#rO').textContent = S.lastO == null ? '–' : S.lastO.toFixed(1) + ' dB';
+  const st = $('#status');
+  st.textContent = S.done ? (Math.hypot(S.ax-S.sx,S.ay-S.sy) <= 1 ? `found in ${S.t} steps` : 'step limit') : (S.t ? 'searching' : 'ready');
+  st.style.color = S.done ? css('--good') : '';
+  const G = S.G;
+  if (!G) { $('#efe').innerHTML = ACTS.map(a => `<div class="row"><span>${a[0]}</span><div class="bar"></div><b>–</b></div>`).join(''); return; }
+  const fin = G.filter(g => isFinite(g.G)), lo = Math.min(...fin.map(g=>g.G)), hi = Math.max(...fin.map(g=>g.G));
+  $('#efe').innerHTML = G.map(g => {
+    const ok = isFinite(g.G), w = ok ? 100 - 85*((g.G-lo)/((hi-lo)||1)) : 0;
+    return `<div class="row ${ok && g.G===lo ? 'best':''}"><span>${g.name}</span><div class="bar"><i style="width:${w}%"></i></div><b>${ok ? g.G.toFixed(2) : 'wall'}</b></div>`;
+  }).join('');
+}
+function draw() {
+  if (!S) return;
+  const c = $('#world'), x = c.getContext('2d'), W = c.width, cs = W / N;
+  x.fillStyle = css('--bg2'); x.fillRect(0,0,W,W);
+  let mx = 0; for (const p of S.q) mx = Math.max(mx, p);
+  const a2 = css('--accent2');
+  for (let i = 0; i < N*N; i++) {
+    const v = Math.pow(S.q[i]/mx, 0.5); if (v < 0.01) continue;
+    x.globalAlpha = v*0.9; x.fillStyle = a2; x.fillRect((i%N)*cs+1, ((i/N)|0)*cs+1, cs-2, cs-2);
+  }
+  x.globalAlpha = 1;
+  x.strokeStyle = css('--line'); x.lineWidth = 1;
+  for (let i = 1; i < N; i++) { x.beginPath(); x.moveTo(i*cs,0); x.lineTo(i*cs,W); x.moveTo(0,i*cs); x.lineTo(W,i*cs); x.globalAlpha=.35; x.stroke(); }
+  x.globalAlpha = 1;
+  // path
+  x.strokeStyle = css('--accent'); x.lineWidth = 2.5; x.lineJoin = 'round'; x.beginPath();
+  S.path.forEach(([px,py],i) => { const X = px*cs+cs/2, Y = py*cs+cs/2; i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); x.stroke();
+  // MAP
+  const [mxX,mxY] = mapCell(); x.strokeStyle = css('--good'); x.lineWidth = 2; x.strokeRect(mxX*cs+2, mxY*cs+2, cs-4, cs-4);
+  // source
+  if (S.peek || S.done) { x.fillStyle = css('--warn'); star(x, S.sx*cs+cs/2, S.sy*cs+cs/2, cs*0.45); }
+  // agent
+  x.fillStyle = css('--accent'); x.beginPath(); x.arc(S.ax*cs+cs/2, S.ay*cs+cs/2, cs*0.38, 0, 7); x.fill();
+  x.strokeStyle = css('--bg'); x.lineWidth = 2; x.stroke();
+}
+function star(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = i*Math.PI/5 - Math.PI/2, rr = i%2 ? r*0.45 : r; x.lineTo(cx+rr*Math.cos(a), cy+rr*Math.sin(a)); } x.closePath(); x.fill(); }
+function drawChart() {
+  if (!S) return;
+  const c = $('#chart'), x = c.getContext('2d'), W = c.width, H = c.height;
+  x.clearRect(0,0,W,H);
+  x.strokeStyle = css('--line'); x.beginPath(); x.moveTo(0,H-1); x.lineTo(W,H-1); x.stroke();
+  const n = Math.max(S.H.length, 30);
+  const line = (arr, col, max) => { if (arr.length < 2) return; x.strokeStyle = col; x.lineWidth = 2; x.beginPath();
+    arr.forEach((v,i) => { const X = i/(n-1)*W, Y = H-4 - Math.min(v/max,1)*(H-10); i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); x.stroke(); };
+  line(S.H, css('--accent'), Math.log(N*N));
+  line(S.F, css('--warn'), Math.max(8, ...S.F));
+}
+precompute(); reset();
+
+/* ============ AI ASSISTANT ============ */
+let KB = [];
+fetch('knowledge.json').then(r => r.json()).then(d => { KB = d.chunks; buildIndex(); }).catch(() => {});
+
+// BM25 retrieval (same idea as the hybrid retriever in my research-assistant repo, minus embeddings)
+const STOP = new Set('a an and are as at be by for from has have how i in is it its of on or that the their this to was what which who why with does do did can you your about tell me diluna diluna\'s'.split(' '));
+const tok = s => s.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)).map(w => w.replace(/(ing|es|s)$/,''));
+let IDX = null;
+function buildIndex() {
+  const docs = KB.map(c => tok(c.title + ' ' + c.title + ' ' + c.text));
+  const df = {}; docs.forEach(d => new Set(d).forEach(w => df[w] = (df[w]||0)+1));
+  const avg = docs.reduce((a,d)=>a+d.length,0)/docs.length;
+  IDX = {docs, df, avg, N: docs.length};
+}
+function search(q, k = 3) {
+  if (!IDX) return [];
+  const qt = tok(q), k1 = 1.4, b = 0.75;
+  return IDX.docs.map((d,i) => {
+    const tf = {}; d.forEach(w => tf[w] = (tf[w]||0)+1); let s = 0;
+    for (const w of qt) { if (!tf[w]) continue; const idf = Math.log(1 + (IDX.N - IDX.df[w] + .5)/(IDX.df[w] + .5));
+      s += idf * tf[w]*(k1+1)/(tf[w] + k1*(1-b+b*d.length/IDX.avg)); }
+    return {c: KB[i], s};
+  }).filter(r => r.s > 0).sort((a,b) => b.s - a.s).slice(0,k);
+}
+function offlineAnswer(q) {
+  if (/active inference/i.test(q) && /(simpl|what is|explain)/i.test(q) && !/pyaif|industry/i.test(q))
+    return {text: "Active inference treats perception and action as one problem: an agent keeps a probabilistic belief about the world and acts to make its observations less surprising. When choosing actions it scores each option by expected free energy — how much it would learn (curiosity) plus how close it gets to outcomes it prefers. The live lab on this page shows exactly that: the agent explores to narrow down where the radio source is, then exploits once it's confident.", src: search('active inference focus', 2).map(r=>r.c)};
+  const hits = search(q);
+  if (!hits.length) return {text: "I couldn't find that in Diluna's papers or repositories. Try asking about active inference, PyAIF, robotics projects, publications, LLM/RAG experience or skills.", src: []};
+  const qt = new Set(tok(q));
+  const sents = hits.flatMap((h,hi) => h.c.text.split(/(?<=[a-z0-9)]\.)\s+(?=[A-Z])/).map((s,si) => ({s, sc: tok(s).filter(w=>qt.has(w)).length + (hi===0?1.2:0) - si*0.05, h: hi})));
+  const top = sents.sort((a,b)=>b.sc-a.sc).slice(0,3).sort((a,b)=>a.h-b.h);
+  return {text: top.map(t=>t.s).join(' '), src: hits.slice(0,2).map(h=>h.c)};
+}
+
+const log = $('#log'), chat = $('#chat'), history = [];
+function addMsg(role, text, src) {
+  const d = document.createElement('div'); d.className = 'msg ' + role; d.textContent = text;
+  if (src && src.length) { const s = document.createElement('div'); s.className = 'src';
+    s.innerHTML = src.map(c => `<a href="${c.url}" target="_blank" rel="noopener">${esc(c.title.length>42?c.title.slice(0,40)+'…':c.title)}</a>`).join(''); d.appendChild(s); }
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function openChat() { chat.classList.add('open'); $('#fab').style.display = 'none'; setTimeout(()=>$('#cq').focus(), 150); }
+$('#fab').onclick = openChat;
+$('#close').onclick = () => { chat.classList.remove('open'); $('#fab').style.display = ''; };
+$('#modeLbl').textContent = CONFIG.AI_ENDPOINT ? 'Powered by Claude · grounded in my work' : 'Retrieval mode · answers cite my papers & repos';
+addMsg('bot', "Hi! I'm an AI assistant grounded in Diluna's publications and open-source work. Ask about research, projects, skills or how something works.");
+
+async function ask(q) {
+  q = q.trim(); if (!q) return;
+  openChat(); addMsg('user', q); history.push({role:'user', content:q});
+  const wait = addMsg('bot', ''); wait.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  let ans;
+  if (CONFIG.AI_ENDPOINT) {
+    try {
+      const r = await fetch(CONFIG.AI_ENDPOINT, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({messages: history.slice(-8)})});
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      ans = {text: j.text, src: search(q, 2).map(h=>h.c)};
+    } catch (e) { ans = offlineAnswer(q); }
+  } else {
+    await new Promise(r => setTimeout(r, 350));
+    ans = offlineAnswer(q);
+  }
+  wait.remove(); addMsg('bot', ans.text, ans.src); history.push({role:'assistant', content:ans.text});
+}
+$('#cform').onsubmit = e => { e.preventDefault(); const v = $('#cq').value; $('#cq').value = ''; ask(v); };
+$('#heroAsk').onsubmit = e => { e.preventDefault(); const v = $('#heroQ').value; $('#heroQ').value = ''; ask(v); };
+$('#suggest').onclick = e => { const b = e.target.closest('button'); if (b) ask(b.textContent); };
+
+/* ============ FIT CHECK ============ */
+// [label, regex, evidence or null]
+const SKILLS = [
+  ['Python', /\bpython\b/i, 'Every repository; PyAIF published on PyPI'],
+  ['PyTorch / deep learning', /pytorch|deep learning|neural net/i, 'Neural metacontrol ensembles; RSSI localization regressor'],
+  ['Machine learning', /machine learning|\bml\b/i, 'Neural metacontrol, RSSI localization, research assistant'],
+  ['Reinforcement learning', /reinforcement|\brl\b|q-learning/i, 'ICCRE 2025 adaptive RL paper; fitted Q-learning in metacontrol'],
+  ['Probabilistic / Bayesian modelling', /probabilis|bayes|uncertainty|variational|inference/i, 'Active inference research; PyAIF; Kalman tracking'],
+  ['Active inference / POMDPs', /active inference|pomdp|free energy/i, 'PhD focus; PyAIF; ICCRE 2026'],
+  ['Planning & decision making', /planning|decision|control/i, 'Receding-horizon EFE planning; metacontrol; RL path planning'],
+  ['Robotics', /robot/i, 'Franka Emika Panda demo; mobile-robot camera attention; terrain path planning'],
+  ['State estimation / tracking', /kalman|state estimation|tracking|localization|localisation|slam/i, 'Kalman tracking in rational-attention; RSSI localization'],
+  ['Computer vision / perception', /computer vision|perception|camera|detect/i, 'Budgeted person-detector scheduling across three cameras'],
+  ['LLMs & generative AI', /\bllm|large language|generative|genai|gpt|claude|transformer/i, 'Local Qwen3 assistant on Ollama with tool calling'],
+  ['RAG & information retrieval', /\brag\b|retrieval|\bsearch\b|embedding|vector/i, 'Hybrid BM25 + embeddings with RRF in research-assistant'],
+  ['AI agents / tool use', /agent|tool[- ]calling|agentic/i, 'GPU diagnostics agent; active-inference agents'],
+  ['GPU / performance engineering', /gpu|performance|benchmark|profil|bottleneck/i, 'GPU telemetry, inference benchmarking & regression detection'],
+  ['Performance regression testing', /regression[- ]detect|performance[- ]regression|regression test|validat/i, 'Baseline comparison & automatic regression detection in research-assistant'],
+  ['Observability & telemetry', /observab|telemetry|monitoring|\blogs?\b|logging/i, 'GPU telemetry collection, NVIDIA clock-event decoding, structured logging'],
+  ['Debugging & diagnostics', /debug|diagnos|troubleshoot|root[- ]cause|failure/i, 'Evidence-based diagnostic agent for GPU workloads'],
+  ['Automation', /automat/i, 'Automated benchmarking, testing and CI pipelines'],
+  ['Resource-aware scheduling', /schedul|resource[- ]aware|budget|cost[- ]aware/i, 'Compute-budgeted scheduler (rational-attention); compute-aware metacontrol', 'partial'],
+  ['Uncertainty estimation', /uncertainty (estimation|quantification)|calibrat|ensemble/i, 'Ensemble mean − 0.5·std for conservative decisions; Bayesian beliefs'],
+  ['Human-robot interaction', /human[- ]robot|\bhri\b/i, 'ICCRE 2026 intent recognition in human-robot collaboration'],
+  ['Hierarchical decision making', /hierarch/i, 'Meta-inference: a supervisor agent controlling a task agent'],
+  ['LLM serving', /serving|vllm|sglang|tensorrt|\btgi\b|inference server/i, 'Local LLM served with Ollama; vLLM / SGLang not yet shown', 'partial'],
+  ['Batching', /batching|batch size/i, 'Batched vs separate detector-call decisions in rational-attention', 'partial'],
+  ['Docker / containers', /docker|container/i, 'research-assistant Docker packaging'],
+  ['CI/CD & testing', /ci\/cd|continuous integration|ci pipeline|github actions|testing|unit test|pytest/i, 'GitHub Actions CI on research repos; IBM CI/CD project'],
+  ['Open source & documentation', /open[- ]source|documentation/i, 'PyAIF docs site, PyPI releases, MIT-licensed repos'],
+  ['Wireless / IoT / embedded', /wireless|iot|bluetooth|\bble\b|embedded|sensor|\bedge\b/i, 'ICUMT 2022 & 2023 papers; RSSI projects'],
+  ['Research & publishing', /research|publication|phd|paper|scientific/i, '5 papers at ICCRE, ICUMT and TechRxiv'],
+  ['Simulation', /simulat/i, 'Deterministic, reproducible simulators across navigation repos'],
+  ['Mathematics / statistics', /math|statistic|linear algebra|optimi[sz]/i, 'Variational inference, information theory, Fisher information'],
+  // common requirements without public evidence yet (reported honestly as gaps)
+  ['ROS / ROS 2', /\bros\b|ros ?2/i, null], ['C++ / systems language (C, Rust, Go)', /c\+\+|systems? (programming )?language|\brust\b|golang/i, null], ['Java', /\bjava\b/i, null],
+  ['Kubernetes', /kubernetes|k8s/i, null], ['Cloud (AWS / GCP / Azure)', /\baws\b|gcp|google cloud|azure|cloud/i, null],
+  ['Web front-end', /react|typescript|javascript|front[- ]end/i, null], ['SQL / databases', /\bsql\b|database|postgres/i, null],
+  ['TensorFlow / JAX', /tensorflow|\bjax\b/i, null], ['Spark / big data', /spark|hadoop|big data/i, null],
+  ['MLOps', /mlops|model deployment|kubeflow|mlflow/i, null],
+  ['Slurm / HPC clusters', /slurm|\bhpc\b|cluster/i, null], ['GPU kernels (CUDA / HIP / Triton)', /kernel|cuda|\bhip\b|rocm|triton/i, null],
+  ['Quantization / KV-cache / speculative decoding', /quantiz|kv[- ]cache|speculative/i, null], ['Multi-GPU / distributed', /multi[- ]gpu|multi[- ]node|distributed|nccl/i, null],
+  ['Compilers', /compiler/i, null]
+];
+function analyse(t) {
+  const hits = SKILLS.filter(s => s[1].test(t));
+  const out = $('#fitOut');
+  if (!hits.length) { out.innerHTML = '<h3>Result</h3><p class="empty">No recognisable technical requirements found. Paste a fuller description.</p>'; return; }
+  const have = hits.filter(h => h[2] && !h[3]), part = hits.filter(h => h[3] === 'partial'), gap = hits.filter(h => !h[2]);
+  const pct = Math.round(100*(have.length + 0.5*part.length)/hits.length);
+  const row = (h, col, txt) => `<div class="m"><span class="dot" style="background:${col}"></span><div><b>${h[0]}</b><p>${esc(txt)}</p></div></div>`;
+  out.innerHTML = `<h3><span>Coverage</span><span class="mono">${pct}%</span></h3><div class="meter"><i></i></div>
+    <div class="match">${have.map(h => row(h, 'var(--good)', h[2])).join('')}
+    ${part.map(h => row(h, 'var(--warn)', 'Partly: ' + h[2])).join('')}
+    ${gap.map(h => row(h, 'var(--line2)', 'Not shown in public work yet. Ask me about it.')).join('')}</div>
+    <p class="explain">${have.length} of ${hits.length} detected requirements are fully backed by public evidence, ${part.length} partly. <a href="#" id="fitAsk">Ask the AI about this role →</a></p>`;
+  requestAnimationFrame(() => out.querySelector('.meter i').style.width = pct + '%');
+  $('#fitAsk').onclick = e => { e.preventDefault(); ask('How does Diluna\'s experience fit a role needing ' + hits.map(h=>h[0]).slice(0,5).join(', ') + '?'); };
+}
+$('#analyse').onclick = () => analyse($('#jd').value);
+const SAMPLES = {
+  agentic: "Senior Agentic Systems & Applications Engineer. Build agentic AI frameworks with planning, tool use, memory and long-running workflows that set up environments, launch HPC and GPU workloads and find performance bottlenecks. Automate containers and reproducible deployment; compose resource-aware scheduler jobs (Slurm, Kubernetes); diagnose failures from logs and telemetry; profile and benchmark workloads and build performance-regression checks; contribute to optimization across libraries, compilers and GPU kernels. Requirements: MSc or PhD in CS/EE; experience with agentic AI or autonomous software systems; LLM inference and serving; strong Python plus a systems language (C, C++, Rust or Go); CI/CD, observability and debugging.",
+  perf: "AI Inference Performance Engineer. Profile and optimise LLM inference on GPUs: latency, throughput and cost per token. Benchmark serving stacks (vLLM, SGLang, TensorRT-LLM), apply quantization, KV-cache management, speculative decoding and continuous batching, and write custom kernels in CUDA, HIP or Triton. Requirements: strong Python and C++; PyTorch; GPU profiling tools; multi-GPU / distributed inference (NCCL); performance regression testing and automation.",
+  research: "Research Scientist, Decision-Making for Robotics. Develop algorithms for planning under uncertainty and sequential decision making for robots, including model-based planning, hierarchical reinforcement learning and uncertainty estimation. Requirements: PhD in robotics, ML or related field; publications in robotics or ML venues; Python and PyTorch; experience with real robots, ideally manipulation; human-robot interaction a plus; ROS 2 and C++ preferred."
+};
+$('#samples').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#jd').value = SAMPLES[b.dataset.s]; analyse($('#jd').value); };
+
+/* ============ RESEARCH → INDUSTRY LENSES ============ */
+const R = {
+  pyaif:['PyAIF','https://github.com/Diluna98/python_active_inference'], ra:['research-assistant','https://github.com/Diluna98/research-assistant'],
+  meta:['metacontrol','https://github.com/Diluna98/active-inference-neural-metacontrol'], mi:['meta-inference','https://github.com/Diluna98/active-inference-with-meta-inference'],
+  nav:['navigation-agent','https://github.com/Diluna98/active-inference-navigation-agent'], att:['rational-attention','https://github.com/Diluna98/rational-attention'],
+  loc:['rssi-localization','https://github.com/Diluna98/rssi-localization-agent'], ci:['ci-cd project','https://github.com/Diluna98/ci-cd-final-project'],
+  robot:['robot demo','https://youtu.be/4YzYsFVc6bE'], p26:['ICCRE 2026','https://doi.org/10.1109/ICCRE69951.2026.11593576'], sch:['Scholar',SCHOLAR]
+};
+// [requirement, level ok|partial|gap, evidence, [refs]]
+const ROLES = [
+  {id:'agentic', t:'Agentic Systems Engineer', s:'Agent frameworks · HPC / GPU workloads',
+   pitch:'I have already built the core of this job: an LLM agent that runs tools on a GPU machine, benchmarks inference and flags performance regressions.',
+   why:'My research is about agents that plan, keep a memory of what they believe, and choose which action or tool is worth its cost. That is the design problem behind reliable agent frameworks.',
+   reqs:[
+    ['Agent frameworks: planning, tool use, memory','ok','Tool-calling GPU diagnostics agent with diagnostic tool selection. PyAIF, my agent framework, provides multi-step planning and persistent belief state.',['ra','pyaif']],
+    ['Profile workloads and find bottlenecks','ok','The agent reads GPU utilisation, memory, temperature, power and clocks, and decodes NVIDIA clock-throttle events.',['ra']],
+    ['Benchmarking and performance-regression checks','ok','Automated inference benchmarks against stored baselines with regression detection; deterministic, reproducible simulators.',['ra','nav']],
+    ['LLM inference and serving','ok','Local Qwen3 4B served via Ollama on a 6 GB laptop GPU; RAG with hybrid BM25 + embedding retrieval and cited answers.',['ra']],
+    ['Diagnose failures from logs and telemetry','ok','Evidence-based diagnostic analysis built on structured logs and GPU telemetry.',['ra']],
+    ['Containers, reproducibility, CI/CD, testing','ok','Docker packaging, GitHub Actions CI, packaged Python projects with automated tests.',['ra','mi','ci']],
+    ['Resource-aware workload decisions','partial','Compute-budgeted scheduling and compute-aware metacontrol in research systems; not yet on Slurm or Kubernetes clusters.',['att','meta']],
+    ['Systems language (C, C++, Rust or Go)','gap','Not shown in public repositories yet.',[]],
+    ['Slurm / Kubernetes, multi-node GPU, kernels','gap','Not shown in public repositories yet.',[]]
+   ]},
+  {id:'perf', t:'Inference / Performance Engineer', s:'LLM serving · GPU profiling · cost',
+   pitch:'I measure before I optimise: GPU telemetry, benchmarks against baselines and automatic regression checks.',
+   why:'My PhD studies the trade-off inference teams live with: how much compute to spend for a given quality. I build controllers that adapt model fidelity and planning depth at runtime to minimise error plus compute cost.',
+   reqs:[
+    ['GPU profiling and telemetry','ok','Utilisation, memory, power, temperature and clock monitoring with NVIDIA clock-event decoding.',['ra']],
+    ['Benchmarking and regression testing','ok','Automated inference benchmarking, baseline comparison and regression detection.',['ra']],
+    ['Quality vs compute trade-offs','ok','Neural metacontrol minimises predicted task regret + compute seconds; meta-inference switches model resolution using latency and compute availability.',['meta','mi']],
+    ['Batching and scheduling under a budget','ok','Rational attention picks among 15 batched / separate detector-call options every 100 ms to hold an average compute budget, using an adaptive compute price.',['att']],
+    ['Python and PyTorch','ok','PyTorch ensembles and regressors; every project in Python.',['meta','loc']],
+    ['Parallel execution','partial','Parallel policy evaluation in PyAIF-based agents.',['nav']],
+    ['C++ and GPU kernels (CUDA / HIP / Triton)','gap','Not shown in public repositories yet.',[]],
+    ['vLLM / SGLang, quantization, KV-cache, speculative decoding','gap','Not shown in public repositories yet.',[]],
+    ['Multi-GPU / distributed inference','gap','Not shown in public repositories yet.',[]]
+   ]},
+  {id:'research', t:'Research Scientist', s:'Decision-making · robotics · embodied AI',
+   pitch:'A research programme on how agents decide what to believe, what to do and how much to think, with published results, open code and a real robot.',
+   why:'I take ideas from theory to a working system: equations in a paper, a tested library on PyPI, and a demo on a Franka Panda arm.',
+   reqs:[
+    ['PhD and publications','ok','Doctoral researcher; papers at ICCRE 2025 and 2026, ICUMT 2022 and 2023, and a TechRxiv preprint.',['p26','sch']],
+    ['Planning under uncertainty (POMDPs)','ok','Active-inference planning over deep temporal policies; receding-horizon search.',['pyaif','nav']],
+    ['Reinforcement learning, model-based planning','ok','Adaptive RL for energy-efficient path planning (ICCRE 2025); fitted Q-learning for metacontrol.',['sch','meta']],
+    ['Uncertainty estimation','ok','Bayesian belief tracking, Kalman filters, and ensembles used conservatively (mean − 0.5·std).',['meta','att']],
+    ['Hierarchical decision-making','ok','A meta-level agent that controls the task agent\'s model resolution.',['mi']],
+    ['Real robots, manipulation, human-robot interaction','ok','Active inference on a Franka Emika Panda; self-supervised human intent recognition.',['robot','p26']],
+    ['Research code quality','ok','Documented, tested, CI-backed, released on PyPI.',['pyaif']],
+    ['Top-tier venues (NeurIPS, ICRA, RSS)','partial','Published at ICCRE and ICUMT so far.',['sch']],
+    ['ROS 2 and C++','gap','Not shown in public repositories yet.',[]]
+   ]}
+];
+const GLOSS = [
+  ['Active inference','An agent keeps a probabilistic model of its world, updates it from data, and picks actions that both reach the goal and reduce uncertainty. An agent that knows what it doesn\'t know.'],
+  ['Expected free energy','One score per action: expected information gain + expected reward. A principled explore / exploit trade-off, similar in spirit to active learning or UCB.'],
+  ['Belief state (POMDP)','The agent\'s memory: a probability distribution over what it can\'t see directly, such as "which component is causing the slowdown".'],
+  ['Surprise / variational free energy','How badly the model\'s predictions match the data. A spike means something changed, which makes it a useful drift or anomaly signal.'],
+  ['Metacontrol','Deciding how much compute to spend on each decision (model size, resolution, planning depth). In industry: adaptive inference budgets or dynamic model routing.'],
+  ['Meta-inference','A supervisor agent that monitors latency, compute availability and information value, and swaps the worker\'s model at runtime without losing state.'],
+  ['Value of information / rational attention','Run an expensive model only when its output is worth its cost: cost-aware request scheduling and batching.'],
+  ['Planning depth / receding horizon','How many steps ahead the agent simulates before acting, re-planned after every step (like model-predictive control).'],
+  ['Ensemble mean − 0.5·std','Conservative, uncertainty-aware decisions: avoid options the models disagree about.']
+];
+const LV = {ok:'', partial:' partial', gap:' gap'};
+function showRole(id) {
+  const r = ROLES.find(x => x.id === id);
+  document.querySelectorAll('#lenses button').forEach(b => { const on = b.dataset.r === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  const n = {ok:0, partial:0, gap:0}; r.reqs.forEach(q => n[q[1]]++);
+  $('#lens').innerHTML = `<p class="pitch">${esc(r.pitch)}</p><p class="why">${esc(r.why)}</p>
+    <div class="req">${r.reqs.map(([q,l,e,refs]) => `<div class="rq${LV[l]}">${esc(q)}</div><div class="ev">${esc(e)} ${refs.map(k => `<a href="${R[k][1]}" target="_blank" rel="noopener">${R[k][0]} ↗</a>`).join(' ')}</div>`).join('')}</div>
+    <div class="foot"><span class="k"><i style="background:var(--good)"></i>${n.ok} shown in public work</span><span class="k"><i style="background:var(--warn)"></i>${n.partial} partly</span><span class="k"><i style="background:var(--line2)"></i>${n.gap} not yet shown</span>
+    <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-ask="${esc(r.t)}">Ask the AI about this role</button><button class="btn" data-jd="${r.id}">Run full fit check</button></span></div>`;
+}
+$('#lenses').innerHTML = ROLES.map(r => `<button role="tab" data-r="${r.id}">${esc(r.t)}<small>${esc(r.s)}</small></button>`).join('');
+$('#lenses').onclick = e => { const b = e.target.closest('button'); if (b) showRole(b.dataset.r); };
+$('#lens').onclick = e => {
+  const a = e.target.closest('[data-ask]'), j = e.target.closest('[data-jd]');
+  if (a) ask('Is Diluna a good fit for a ' + a.dataset.ask + ' role?');
+  if (j) { $('#jd').value = SAMPLES[j.dataset.jd]; analyse($('#jd').value); $('#fit').scrollIntoView(); }
+};
+$('#gloss').innerHTML = GLOSS.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+showRole('agentic');
+</script>
+</body>
+</html>

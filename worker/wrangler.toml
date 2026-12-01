@@ -1,0 +1,10 @@
+name = "diluna-portfolio-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Comma-separated origins allowed to call the assistant, e.g. "https://diluna98.github.io"
+ALLOWED_ORIGINS = "https://diluna98.github.io"
+
+# Secret (not stored here): run `npx wrangler secret put ANTHROPIC_API_KEY`
