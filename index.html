@@ -177,7 +177,7 @@ textarea:focus{border-color:var(--accent)}
 .req{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:0;border-top:1px solid var(--line)}
 .req > div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .req .rq{font-weight:600;display:flex;gap:10px;align-items:flex-start}
-.req .rq:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--good)}
+.req .rq:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--accent)}
 .req .rq.partial:before{background:var(--warn)}
 .req .rq.gap:before{background:var(--line2);border:1px solid var(--dim)}
 .req .ev{color:var(--muted)}
@@ -211,7 +211,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <a class="logo" href="#top"><i></i>Diluna Warnakulasuriya</a>
     <div class="navlinks">
-      <a href="#roles">For your role</a><a href="#lab">Live lab</a><a href="#systems">Systems</a><a href="#research">Research</a><a href="#fit">Fit check</a>
+      <a href="#lab">Live lab</a><a href="#research">Research</a><a href="#systems">Systems</a><a href="#roles">Applications</a><a href="#fit">Overlap</a>
     </div>
     <button class="iconbtn" id="theme" aria-label="Toggle colour theme" title="Toggle theme">◐</button>
   </div>
@@ -221,17 +221,17 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <div class="eyebrow">Agentic AI · Performance-aware ML systems · Robotics research</div>
     <h1 style="margin-top:18px">I build AI agents that <em>plan, use tools, and spend compute where it pays off.</em></h1>
-    <p class="sub">Doctoral Researcher at the University of Turku. My research on decision-making under uncertainty powers practical systems: tool-calling LLM agents that profile GPUs and catch performance regressions, compute-budgeted perception for robots, and an open-source agent framework on PyPI. Don't read a bio. Pick a role, ask my AI, or run the agent below.</p>
+    <p class="sub">Doctoral Researcher at the University of Turku. My research on decision-making under uncertainty turns into working systems: tool-calling LLM agents that profile GPUs and catch performance regressions, compute-budgeted perception for robots, and an open-source agent framework on PyPI. Ask my AI anything, or run one of my agents below.</p>
     <form class="ask" id="heroAsk">
       <span class="spark">›_</span>
       <input id="heroQ" placeholder="Ask my AI about my research, code or experience…" aria-label="Ask a question">
       <button class="btn primary" type="submit">Ask</button>
     </form>
     <div class="suggest" id="suggest">
-      <button>Fit for an agentic systems engineer role?</button>
-      <button>GPU performance and benchmarking experience?</button>
-      <button>Experience with LLMs and RAG?</button>
-      <button>Explain active inference in industry terms</button>
+      <button>What is PyAIF?</button>
+      <button>How does the GPU workload agent work?</button>
+      <button>Explain active inference in plain terms</button>
+      <button>Where is this research used in practice?</button>
       <button>What has Diluna published?</button>
     </div>
     <div class="stats">
@@ -243,23 +243,9 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   </div>
 </header>
 
-<section id="roles">
-  <div class="wrap">
-    <div class="eyebrow">01 · Research → industry</div>
-    <h2>What I bring to your team, in your terms.</h2>
-    <p class="lead">Choose the role you're hiring for. Each line pairs a typical requirement with work you can open and check. Gaps are listed honestly.</p>
-    <div class="lenses" id="lenses" role="tablist"></div>
-    <div class="lens" id="lens"></div>
-    <details class="glossary">
-      <summary>Translator: research terms in plain engineering language</summary>
-      <dl id="gloss"></dl>
-    </details>
-  </div>
-</section>
-
 <section id="lab">
   <div class="wrap">
-    <div class="eyebrow">02 · Live lab</div>
+    <div class="eyebrow">01 · Live lab</div>
     <h2>Watch an active-inference agent find a hidden radio source.</h2>
     <p class="lead">This runs in your browser — the same idea behind my <a href="https://github.com/Diluna98/active-inference-navigation-agent" target="_blank" rel="noopener">navigation agent</a>. The agent only sees noisy signal strength (RSSI). It keeps a belief over 400 possible source locations and picks each move by minimising <b>expected free energy</b>: a trade-off between learning where the source is and getting closer to it.</p>
 
@@ -306,6 +292,21 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   </div>
 </section>
 
+<section id="research">
+  <div class="wrap">
+    <div class="eyebrow">02 · Research</div>
+    <h2>One question, three scales.</h2>
+    <p class="lead">How should an autonomous system decide what to believe, what to do, and how much computation to spend deciding?</p>
+    <div class="thread">
+      <div><small>Perceive</small><h3>Infer hidden intent</h3><p>Discrete active inference to recognise human intentions in collaboration and smart manufacturing — self-supervised, adaptive, probabilistic.</p><span class="ind"><b>In practice:</b> intent and anomaly detection that learns on the job, without labelled data.</span></div>
+      <div><small>Act</small><h3>Plan under uncertainty</h3><p>Expected-free-energy planning for RSSI navigation and object search; reinforcement learning for energy-efficient paths over rough terrain.</p><span class="ind"><b>In practice:</b> agents that decide when to gather more information and when to act.</span></div>
+      <div><small>Meta</small><h3>Budget the thinking</h3><p>Meta-inference and neural metacontrol that adapt belief resolution, planning depth and sensing to the compute available.</p><span class="ind"><b>In practice:</b> compute-aware inference that sizes models and planning to fit a latency or cost budget.</span></div>
+    </div>
+    <ul class="pubs" id="pubs"></ul>
+    <p style="margin-top:20px"><a class="btn" href="https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar profile ↗</a></p>
+  </div>
+</section>
+
 <section id="systems">
   <div class="wrap">
     <div class="eyebrow">03 · Systems I&rsquo;ve built</div>
@@ -322,36 +323,35 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   </div>
 </section>
 
-<section id="research">
+<section id="roles">
   <div class="wrap">
-    <div class="eyebrow">04 · Research</div>
-    <h2>One question, three scales.</h2>
-    <p class="lead">How should an autonomous system decide what to believe, what to do, and how much computation to spend deciding?</p>
-    <div class="thread">
-      <div><small>Perceive</small><h3>Infer hidden intent</h3><p>Discrete active inference to recognise human intentions in collaboration and smart manufacturing — self-supervised, adaptive, probabilistic.</p><span class="ind"><b>In industry:</b> intent and anomaly detection that learns on the job, without labelled data.</span></div>
-      <div><small>Act</small><h3>Plan under uncertainty</h3><p>Expected-free-energy planning for RSSI navigation and object search; reinforcement learning for energy-efficient paths over rough terrain.</p><span class="ind"><b>In industry:</b> agents that decide when to gather more information and when to act.</span></div>
-      <div><small>Meta</small><h3>Budget the thinking</h3><p>Meta-inference and neural metacontrol that adapt belief resolution, planning depth and sensing to the compute available.</p><span class="ind"><b>In industry:</b> compute-aware inference that sizes models and planning to fit a latency or cost budget.</span></div>
-    </div>
-    <ul class="pubs" id="pubs"></ul>
-    <p style="margin-top:20px"><a class="btn" href="https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar profile ↗</a></p>
+    <div class="eyebrow">04 · Applications</div>
+    <h2>Where this work is useful.</h2>
+    <p class="lead">The same questions — what to believe, what to do, how much computation to spend — come up well beyond the lab. Here's how my work connects to three areas, with the code and papers behind each.</p>
+    <div class="lenses" id="lenses" role="tablist"></div>
+    <div class="lens" id="lens"></div>
+    <details class="glossary">
+      <summary>Research ideas in plain language</summary>
+      <dl id="gloss"></dl>
+    </details>
   </div>
 </section>
 
 <section id="fit">
   <div class="wrap">
-    <div class="eyebrow">05 · Fit check</div>
-    <h2>Hiring? Paste your job description.</h2>
-    <p class="lead">I'll map its requirements onto evidence from my actual work — and be honest about the gaps. Runs entirely in your browser; nothing is sent anywhere.</p>
+    <div class="eyebrow">05 · Overlap</div>
+    <h2>Working on something related?</h2>
+    <p class="lead">Paste a project idea, an abstract, a course topic or a problem you're stuck on. I'll point you to the parts of my work that overlap, so you can jump straight to the relevant code or paper. Runs in your browser; nothing is sent anywhere.</p>
     <div class="fit">
       <div class="panel">
-        <textarea id="jd" placeholder="e.g. We're looking for a Research Engineer with strong Python and PyTorch, experience in reinforcement learning or probabilistic modelling, robotics (ROS a plus), Docker and CI/CD…"></textarea>
+        <textarea id="jd" placeholder="e.g. We're building a robot that has to decide when to look around and when to act, on a tight compute budget…"></textarea>
         <div class="controls"><button class="btn primary" id="analyse">Analyse fit</button></div>
-        <div class="controls" id="samples" style="margin-top:8px;font-size:13px;color:var(--dim);align-items:center">Try a sample:
-          <button class="chip" data-s="agentic">Agentic systems</button><button class="chip" data-s="perf">Inference performance</button><button class="chip" data-s="research">Research scientist</button></div>
+        <div class="controls" id="samples" style="margin-top:8px;font-size:13px;color:var(--dim);align-items:center">Try an example:
+          <button class="chip" data-s="agentic">LLM agent tooling</button><button class="chip" data-s="perf">Efficient inference</button><button class="chip" data-s="research">Robot decision-making</button></div>
       </div>
       <div class="panel" id="fitOut">
         <h3>Result</h3>
-        <p class="empty">Results appear here: matched skills with the project or paper that proves each one, and requirements I don't yet cover.</p>
+        <p class="empty">Overlapping topics appear here, each linked to the project or paper where I worked on it.</p>
       </div>
     </div>
   </div>
@@ -452,7 +452,7 @@ const PUBS = [
 ];
 const SCHOLAR = 'https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en';
 
-// How each project reads to an industry hiring manager (same order as PROJECTS)
+// What each project does in practical terms (same order as PROJECTS)
 const IND = [
   'Designed and shipped an agent framework as a product: clean API, docs, versioned PyPI releases, running on real robot hardware.',
   'A learned controller that picks model fidelity and planning depth per decision to minimise error plus compute cost, i.e. adaptive inference budgets, with ensemble uncertainty for safe choices.',
@@ -468,7 +468,7 @@ PROJECTS.forEach((p,i) => p.ind = IND[i]);
 $('#cards').innerHTML = PROJECTS.map(p => `
   <article class="card${p.feature?' feature':''}" data-f="${p.f.join(' ')}">
     <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
-    <div class="ind"><b>In industry terms:</b> ${esc(p.ind)}</div>
+    <div class="ind"><b>In practice:</b> ${esc(p.ind)}</div>
     <div class="shows"><b>Demonstrates:</b> ${esc(p.s)}</div>
     <div class="tags">${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
     <div class="links"><a href="${p.u}" target="_blank" rel="noopener">Code ↗</a>${(p.extra||[]).map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div>
@@ -642,7 +642,7 @@ function search(q, k = 3) {
   }).filter(r => r.s > 0).sort((a,b) => b.s - a.s).slice(0,k);
 }
 function offlineAnswer(q) {
-  if (/active inference/i.test(q) && /(simpl|what is|explain)/i.test(q) && !/pyaif|industry/i.test(q))
+  if (/active inference/i.test(q) && /(simpl|what is|explain)/i.test(q) && !/pyaif|practi|industry/i.test(q))
     return {text: "Active inference treats perception and action as one problem: an agent keeps a probabilistic belief about the world and acts to make its observations less surprising. When choosing actions it scores each option by expected free energy — how much it would learn (curiosity) plus how close it gets to outcomes it prefers. The live lab on this page shows exactly that: the agent explores to narrow down where the radio source is, then exploits once it's confident.", src: search('active inference focus', 2).map(r=>r.c)};
   const hits = search(q);
   if (!hits.length) return {text: "I couldn't find that in Diluna's papers or repositories. Try asking about active inference, PyAIF, robotics projects, publications, LLM/RAG experience or skills.", src: []};
@@ -713,6 +713,7 @@ const SKILLS = [
   ['Human-robot interaction', /human[- ]robot|\bhri\b/i, 'ICCRE 2026 intent recognition in human-robot collaboration'],
   ['Hierarchical decision making', /hierarch/i, 'Meta-inference: a supervisor agent controlling a task agent'],
   ['LLM serving', /serving|vllm|sglang|tensorrt|\btgi\b|inference server/i, 'Local LLM served with Ollama; vLLM / SGLang not yet shown', 'partial'],
+  ['Compute-aware inference', /compute|latency|throughput|smaller model|expensive|cost per/i, 'Neural metacontrol and meta-inference adapt model fidelity and planning depth to a compute budget at runtime'],
   ['Batching', /batching|batch size/i, 'Batched vs separate detector-call decisions in rational-attention', 'partial'],
   ['Docker / containers', /docker|container/i, 'research-assistant Docker packaging'],
   ['CI/CD & testing', /ci\/cd|continuous integration|ci pipeline|github actions|testing|unit test|pytest/i, 'GitHub Actions CI on research repos; IBM CI/CD project'],
@@ -734,27 +735,24 @@ const SKILLS = [
 function analyse(t) {
   const hits = SKILLS.filter(s => s[1].test(t));
   const out = $('#fitOut');
-  if (!hits.length) { out.innerHTML = '<h3>Result</h3><p class="empty">No recognisable technical requirements found. Paste a fuller description.</p>'; return; }
-  const have = hits.filter(h => h[2] && !h[3]), part = hits.filter(h => h[3] === 'partial'), gap = hits.filter(h => !h[2]);
-  const pct = Math.round(100*(have.length + 0.5*part.length)/hits.length);
-  const row = (h, col, txt) => `<div class="m"><span class="dot" style="background:${col}"></span><div><b>${h[0]}</b><p>${esc(txt)}</p></div></div>`;
-  out.innerHTML = `<h3><span>Coverage</span><span class="mono">${pct}%</span></h3><div class="meter"><i></i></div>
-    <div class="match">${have.map(h => row(h, 'var(--good)', h[2])).join('')}
-    ${part.map(h => row(h, 'var(--warn)', 'Partly: ' + h[2])).join('')}
-    ${gap.map(h => row(h, 'var(--line2)', 'Not shown in public work yet. Ask me about it.')).join('')}</div>
-    <p class="explain">${have.length} of ${hits.length} detected requirements are fully backed by public evidence, ${part.length} partly. <a href="#" id="fitAsk">Ask the AI about this role →</a></p>`;
-  requestAnimationFrame(() => out.querySelector('.meter i').style.width = pct + '%');
-  $('#fitAsk').onclick = e => { e.preventDefault(); ask('How does Diluna\'s experience fit a role needing ' + hits.map(h=>h[0]).slice(0,5).join(', ') + '?'); };
+  const rel = hits.filter(h => h[2]);
+  if (!rel.length) { out.innerHTML = '<h3>Overlap</h3><p class="empty">No overlap found with my current work. Try describing the problem in a bit more detail, or ask the AI.</p>'; return; }
+  const strong = rel.filter(h => !h[3]), near = rel.filter(h => h[3]);
+  const row = (h, col) => `<div class="m"><span class="dot" style="background:${col}"></span><div><b>${h[0]}</b><p>${esc(h[2])}</p></div></div>`;
+  out.innerHTML = `<h3><span>Overlap</span><span class="mono">${rel.length} topic${rel.length > 1 ? 's' : ''}</span></h3>
+    <div class="match">${strong.map(h => row(h, 'var(--accent)')).join('')}${near.map(h => row(h, 'var(--accent2)')).join('')}</div>
+    <p class="explain"><a href="#" id="fitAsk">Ask the AI how my work relates to this →</a></p>`;
+  $('#fitAsk').onclick = e => { e.preventDefault(); ask('How does Diluna\'s work relate to ' + rel.map(h=>h[0]).slice(0,4).join(', ') + '?'); };
 }
 $('#analyse').onclick = () => analyse($('#jd').value);
 const SAMPLES = {
-  agentic: "Senior Agentic Systems & Applications Engineer. Build agentic AI frameworks with planning, tool use, memory and long-running workflows that set up environments, launch HPC and GPU workloads and find performance bottlenecks. Automate containers and reproducible deployment; compose resource-aware scheduler jobs (Slurm, Kubernetes); diagnose failures from logs and telemetry; profile and benchmark workloads and build performance-regression checks; contribute to optimization across libraries, compilers and GPU kernels. Requirements: MSc or PhD in CS/EE; experience with agentic AI or autonomous software systems; LLM inference and serving; strong Python plus a systems language (C, C++, Rust or Go); CI/CD, observability and debugging.",
-  perf: "AI Inference Performance Engineer. Profile and optimise LLM inference on GPUs: latency, throughput and cost per token. Benchmark serving stacks (vLLM, SGLang, TensorRT-LLM), apply quantization, KV-cache management, speculative decoding and continuous batching, and write custom kernels in CUDA, HIP or Triton. Requirements: strong Python and C++; PyTorch; GPU profiling tools; multi-GPU / distributed inference (NCCL); performance regression testing and automation.",
-  research: "Research Scientist, Decision-Making for Robotics. Develop algorithms for planning under uncertainty and sequential decision making for robots, including model-based planning, hierarchical reinforcement learning and uncertainty estimation. Requirements: PhD in robotics, ML or related field; publications in robotics or ML venues; Python and PyTorch; experience with real robots, ideally manipulation; human-robot interaction a plus; ROS 2 and C++ preferred."
+  agentic: "We want an LLM agent that sets up environments, launches GPU workloads and finds performance bottlenecks on its own. It should plan, use tools, keep memory of what it tried, read logs and telemetry to diagnose failures, and run benchmarks to catch performance regressions automatically.",
+  perf: "Our model inference is too slow and expensive. We'd like to profile GPU usage, benchmark latency and throughput, and decide at runtime how much compute each request deserves, for example by batching or switching to a smaller model when quality allows.",
+  research: "A mobile robot working near people has to decide when to gather more information and when to act. We're exploring planning under uncertainty, reinforcement learning, uncertainty estimation and hierarchical control, and want to recognise human intent during collaboration."
 };
 $('#samples').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#jd').value = SAMPLES[b.dataset.s]; analyse($('#jd').value); };
 
-/* ============ RESEARCH → INDUSTRY LENSES ============ */
+/* ============ APPLICATION AREAS ============ */
 const R = {
   pyaif:['PyAIF','https://github.com/Diluna98/python_active_inference'], ra:['research-assistant','https://github.com/Diluna98/research-assistant'],
   meta:['metacontrol','https://github.com/Diluna98/active-inference-neural-metacontrol'], mi:['meta-inference','https://github.com/Diluna98/active-inference-with-meta-inference'],
@@ -762,49 +760,39 @@ const R = {
   loc:['rssi-localization','https://github.com/Diluna98/rssi-localization-agent'], ci:['ci-cd project','https://github.com/Diluna98/ci-cd-final-project'],
   robot:['robot demo','https://youtu.be/4YzYsFVc6bE'], p26:['ICCRE 2026','https://doi.org/10.1109/ICCRE69951.2026.11593576'], sch:['Scholar',SCHOLAR]
 };
-// [requirement, level ok|partial|gap, evidence, [refs]]
+// [what, how, [refs]]
 const ROLES = [
-  {id:'agentic', t:'Agentic Systems Engineer', s:'Agent frameworks · HPC / GPU workloads',
-   pitch:'I have already built the core of this job: an LLM agent that runs tools on a GPU machine, benchmarks inference and flags performance regressions.',
-   why:'My research is about agents that plan, keep a memory of what they believe, and choose which action or tool is worth its cost. That is the design problem behind reliable agent frameworks.',
+  {id:'agentic', t:'Agentic AI systems', s:'Planning · tool use · diagnostics',
+   pitch:'LLM agents that do real engineering work: run tools, read telemetry, and explain what went wrong.',
+   why:'Reliable agents need the same ingredients as my research agents: a plan, a memory of what they believe, and a sense of which action is worth its cost.',
    reqs:[
-    ['Agent frameworks: planning, tool use, memory','ok','Tool-calling GPU diagnostics agent with diagnostic tool selection. PyAIF, my agent framework, provides multi-step planning and persistent belief state.',['ra','pyaif']],
-    ['Profile workloads and find bottlenecks','ok','The agent reads GPU utilisation, memory, temperature, power and clocks, and decodes NVIDIA clock-throttle events.',['ra']],
-    ['Benchmarking and performance-regression checks','ok','Automated inference benchmarks against stored baselines with regression detection; deterministic, reproducible simulators.',['ra','nav']],
-    ['LLM inference and serving','ok','Local Qwen3 4B served via Ollama on a 6 GB laptop GPU; RAG with hybrid BM25 + embedding retrieval and cited answers.',['ra']],
-    ['Diagnose failures from logs and telemetry','ok','Evidence-based diagnostic analysis built on structured logs and GPU telemetry.',['ra']],
-    ['Containers, reproducibility, CI/CD, testing','ok','Docker packaging, GitHub Actions CI, packaged Python projects with automated tests.',['ra','mi','ci']],
-    ['Resource-aware workload decisions','partial','Compute-budgeted scheduling and compute-aware metacontrol in research systems; not yet on Slurm or Kubernetes clusters.',['att','meta']],
-    ['Systems language (C, C++, Rust or Go)','gap','Not shown in public repositories yet.',[]],
-    ['Slurm / Kubernetes, multi-node GPU, kernels','gap','Not shown in public repositories yet.',[]]
+    ['Planning, tool use and memory','A tool-calling agent that chooses diagnostic tools on a GPU machine; PyAIF provides multi-step planning and persistent belief state.',['ra','pyaif']],
+    ['Workload profiling','The agent reads GPU utilisation, memory, temperature, power and clocks, and decodes NVIDIA clock-throttle events.',['ra']],
+    ['Benchmarks and regression checks','Automated inference benchmarks against stored baselines, with regression detection.',['ra']],
+    ['Diagnosis from logs and telemetry','Evidence-based diagnostic reports built on structured logs and GPU telemetry.',['ra']],
+    ['Grounded answers (RAG)','Hybrid BM25 + embedding retrieval with page-level citations, on a local Qwen3 model served by Ollama.',['ra']],
+    ['Reproducible engineering','Docker, GitHub Actions CI, packaged Python with automated tests.',['ra','mi','ci']]
    ]},
-  {id:'perf', t:'Inference / Performance Engineer', s:'LLM serving · GPU profiling · cost',
-   pitch:'I measure before I optimise: GPU telemetry, benchmarks against baselines and automatic regression checks.',
-   why:'My PhD studies the trade-off inference teams live with: how much compute to spend for a given quality. I build controllers that adapt model fidelity and planning depth at runtime to minimise error plus compute cost.',
+  {id:'perf', t:'Efficient inference', s:'Compute budgets · latency · cost',
+   pitch:'Spending computation where it changes the outcome, and measuring that it did.',
+   why:'A recurring question in my PhD: how much compute should a decision get? The answer shows up as controllers that adapt model fidelity, planning depth and sensing at runtime.',
    reqs:[
-    ['GPU profiling and telemetry','ok','Utilisation, memory, power, temperature and clock monitoring with NVIDIA clock-event decoding.',['ra']],
-    ['Benchmarking and regression testing','ok','Automated inference benchmarking, baseline comparison and regression detection.',['ra']],
-    ['Quality vs compute trade-offs','ok','Neural metacontrol minimises predicted task regret + compute seconds; meta-inference switches model resolution using latency and compute availability.',['meta','mi']],
-    ['Batching and scheduling under a budget','ok','Rational attention picks among 15 batched / separate detector-call options every 100 ms to hold an average compute budget, using an adaptive compute price.',['att']],
-    ['Python and PyTorch','ok','PyTorch ensembles and regressors; every project in Python.',['meta','loc']],
-    ['Parallel execution','partial','Parallel policy evaluation in PyAIF-based agents.',['nav']],
-    ['C++ and GPU kernels (CUDA / HIP / Triton)','gap','Not shown in public repositories yet.',[]],
-    ['vLLM / SGLang, quantization, KV-cache, speculative decoding','gap','Not shown in public repositories yet.',[]],
-    ['Multi-GPU / distributed inference','gap','Not shown in public repositories yet.',[]]
+    ['Quality vs compute','Neural metacontrol minimises predicted task regret plus compute time when choosing model resolution and planning depth.',['meta']],
+    ['Runtime model switching','Meta-inference swaps the task model\'s resolution using latency and compute availability, without losing state.',['mi']],
+    ['Scheduling and batching under a budget','Rational attention picks among 15 batched or separate detector-call options every 100 ms to hold an average compute budget.',['att']],
+    ['Measurement first','GPU telemetry, inference benchmarking and baseline comparison.',['ra']],
+    ['Parallel evaluation','Parallel policy evaluation in PyAIF-based agents.',['nav']]
    ]},
-  {id:'research', t:'Research Scientist', s:'Decision-making · robotics · embodied AI',
-   pitch:'A research programme on how agents decide what to believe, what to do and how much to think, with published results, open code and a real robot.',
-   why:'I take ideas from theory to a working system: equations in a paper, a tested library on PyPI, and a demo on a Franka Panda arm.',
+  {id:'research', t:'Robotics & autonomy', s:'Decisions under uncertainty · HRI',
+   pitch:'Robots that know what they don\'t know, and act accordingly.',
+   why:'I take ideas from theory to hardware: equations in a paper, a tested library on PyPI, and a demo on a Franka Panda arm.',
    reqs:[
-    ['PhD and publications','ok','Doctoral researcher; papers at ICCRE 2025 and 2026, ICUMT 2022 and 2023, and a TechRxiv preprint.',['p26','sch']],
-    ['Planning under uncertainty (POMDPs)','ok','Active-inference planning over deep temporal policies; receding-horizon search.',['pyaif','nav']],
-    ['Reinforcement learning, model-based planning','ok','Adaptive RL for energy-efficient path planning (ICCRE 2025); fitted Q-learning for metacontrol.',['sch','meta']],
-    ['Uncertainty estimation','ok','Bayesian belief tracking, Kalman filters, and ensembles used conservatively (mean − 0.5·std).',['meta','att']],
-    ['Hierarchical decision-making','ok','A meta-level agent that controls the task agent\'s model resolution.',['mi']],
-    ['Real robots, manipulation, human-robot interaction','ok','Active inference on a Franka Emika Panda; self-supervised human intent recognition.',['robot','p26']],
-    ['Research code quality','ok','Documented, tested, CI-backed, released on PyPI.',['pyaif']],
-    ['Top-tier venues (NeurIPS, ICRA, RSS)','partial','Published at ICCRE and ICUMT so far.',['sch']],
-    ['ROS 2 and C++','gap','Not shown in public repositories yet.',[]]
+    ['Planning under uncertainty','Active-inference planning over deep temporal policies with receding-horizon search.',['pyaif','nav']],
+    ['Human intent recognition','Self-supervised intent recognition for human-robot collaboration.',['p26','robot']],
+    ['Reinforcement learning','Adaptive RL for energy-efficient path planning on uneven terrain; fitted Q-learning for metacontrol.',['sch','meta']],
+    ['Uncertainty estimation','Bayesian belief tracking, Kalman filters, and ensembles used conservatively.',['meta','att']],
+    ['Hierarchical control','A meta-level agent that manages the task agent\'s world model.',['mi']],
+    ['Perception on a budget','Choosing which cameras a person detector should process on a mobile robot.',['att']]
    ]}
 ];
 const GLOSS = [
@@ -812,28 +800,24 @@ const GLOSS = [
   ['Expected free energy','One score per action: expected information gain + expected reward. A principled explore / exploit trade-off, similar in spirit to active learning or UCB.'],
   ['Belief state (POMDP)','The agent\'s memory: a probability distribution over what it can\'t see directly, such as "which component is causing the slowdown".'],
   ['Surprise / variational free energy','How badly the model\'s predictions match the data. A spike means something changed, which makes it a useful drift or anomaly signal.'],
-  ['Metacontrol','Deciding how much compute to spend on each decision (model size, resolution, planning depth). In industry: adaptive inference budgets or dynamic model routing.'],
+  ['Metacontrol','Deciding how much compute to spend on each decision (model size, resolution, planning depth). In practice: adaptive inference budgets or dynamic model routing.'],
   ['Meta-inference','A supervisor agent that monitors latency, compute availability and information value, and swaps the worker\'s model at runtime without losing state.'],
   ['Value of information / rational attention','Run an expensive model only when its output is worth its cost: cost-aware request scheduling and batching.'],
   ['Planning depth / receding horizon','How many steps ahead the agent simulates before acting, re-planned after every step (like model-predictive control).'],
   ['Ensemble mean − 0.5·std','Conservative, uncertainty-aware decisions: avoid options the models disagree about.']
 ];
-const LV = {ok:'', partial:' partial', gap:' gap'};
 function showRole(id) {
   const r = ROLES.find(x => x.id === id);
   document.querySelectorAll('#lenses button').forEach(b => { const on = b.dataset.r === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  const n = {ok:0, partial:0, gap:0}; r.reqs.forEach(q => n[q[1]]++);
   $('#lens').innerHTML = `<p class="pitch">${esc(r.pitch)}</p><p class="why">${esc(r.why)}</p>
-    <div class="req">${r.reqs.map(([q,l,e,refs]) => `<div class="rq${LV[l]}">${esc(q)}</div><div class="ev">${esc(e)} ${refs.map(k => `<a href="${R[k][1]}" target="_blank" rel="noopener">${R[k][0]} ↗</a>`).join(' ')}</div>`).join('')}</div>
-    <div class="foot"><span class="k"><i style="background:var(--good)"></i>${n.ok} shown in public work</span><span class="k"><i style="background:var(--warn)"></i>${n.partial} partly</span><span class="k"><i style="background:var(--line2)"></i>${n.gap} not yet shown</span>
-    <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-ask="${esc(r.t)}">Ask the AI about this role</button><button class="btn" data-jd="${r.id}">Run full fit check</button></span></div>`;
+    <div class="req">${r.reqs.map(([q,e,refs]) => `<div class="rq">${esc(q)}</div><div class="ev">${esc(e)} ${refs.map(k => `<a href="${R[k][1]}" target="_blank" rel="noopener">${R[k][0]} ↗</a>`).join(' ')}</div>`).join('')}</div>
+    <div class="foot"><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-ask="${esc(r.t)}">Ask the AI about this</button></span></div>`;
 }
 $('#lenses').innerHTML = ROLES.map(r => `<button role="tab" data-r="${r.id}">${esc(r.t)}<small>${esc(r.s)}</small></button>`).join('');
 $('#lenses').onclick = e => { const b = e.target.closest('button'); if (b) showRole(b.dataset.r); };
 $('#lens').onclick = e => {
-  const a = e.target.closest('[data-ask]'), j = e.target.closest('[data-jd]');
-  if (a) ask('Is Diluna a good fit for a ' + a.dataset.ask + ' role?');
-  if (j) { $('#jd').value = SAMPLES[j.dataset.jd]; analyse($('#jd').value); $('#fit').scrollIntoView(); }
+  const a = e.target.closest('[data-ask]');
+  if (a) ask('How does Diluna\'s work relate to ' + a.dataset.ask.toLowerCase() + '?');
 };
 $('#gloss').innerHTML = GLOSS.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
 showRole('agentic');
