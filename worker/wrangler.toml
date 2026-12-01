@@ -1,10 +1,13 @@
-name = "diluna-portfolio-ai"
+# Optional: deploy from the command line with `npx wrangler deploy` (needs Node.js).
+# The dashboard route in README.md needs nothing installed.
+name = "diluna-portfolio-agent"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
-compatibility_flags = ["nodejs_compat"]
+
+[ai]
+binding = "AI"
 
 [vars]
-# Comma-separated origins allowed to call the assistant, e.g. "https://diluna98.github.io"
 ALLOWED_ORIGINS = "https://diluna98.github.io"
-
-# Secret (not stored here): run `npx wrangler secret put ANTHROPIC_API_KEY`
+PACK_URL = "https://diluna98.github.io/agent-pack.json"
+MODEL = "@cf/zai-org/glm-4.7-flash"
