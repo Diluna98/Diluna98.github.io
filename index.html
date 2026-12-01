@@ -202,6 +202,8 @@ textarea:focus{border-color:var(--accent)}
 #lb img{display:block;max-width:100%;max-height:82vh;margin:auto;border-radius:12px;background:#fff}
 #lb p{color:#e8ecf3;text-align:center;font-size:14px;margin:10px 0 2px}
 #lb .lbx{display:block;color:#98a2b3;text-align:center;font-size:12px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+header,section,footer{position:relative;z-index:1}
 /* role lenses */
 .lenses{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
 .lenses button{border:1px solid var(--line2);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:500;text-align:left}
@@ -242,6 +244,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 
 <nav>
   <div class="wrap">
@@ -1186,6 +1189,125 @@ $('#osBench').onclick = () => {
 };
 $('#osThr').oninput = e => { OS_THR = +e.target.value; $('#oOsThr').textContent = 'belief on < ' + Math.round(100*OS_THR) + '% of cells'; };
 osNew(); osDraw();
+
+/* ---------- background robots: arm follows the cursor, mobile robot drives as you scroll ---------- */
+(() => {
+  const cv = $('#bg'), cx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, dpr = 1, mouse = null, down = false, t0 = performance.now();
+  const arm = {a1: -1.9, a2: 1.6, grip: 0.6};
+  let lidar = 0, lastScroll = scrollY, wheel = 0;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = {x: e.clientX, y: e.clientY}; }, {passive: true});
+  addEventListener('pointerdown', () => down = true, {passive: true});
+  addEventListener('pointerup', () => down = false, {passive: true});
+  document.addEventListener('mouseleave', () => mouse = null);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const col = (v, a) => { const c = css(v); cx.globalAlpha = a; return c; };
+
+  function drawArm(alpha, now) {
+    if (alpha <= 0.01) return;
+    const L1 = clamp(H*0.30, 150, 270), L2 = L1*0.9, L3 = L1*0.22;
+    const bx = W > 900 ? W - Math.max(120, (W - 1120)/2 + 80) : W*0.78, by = H + 6 - scrollY*0.15;
+    const sx = bx, sy = by - L1*0.38;                        // shoulder on top of the base column
+    // target: the cursor, or a slow idle figure-eight
+    let tx, ty;
+    if (mouse && !reduce) { tx = mouse.x; ty = mouse.y; }
+    else { const k = reduce ? 0 : (now - t0)/1000; tx = sx - L1*0.9 + Math.sin(k*0.6)*L1*0.35; ty = sy - L1*0.75 + Math.sin(k*1.2)*L1*0.18; }
+    let dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy);
+    const reach = (L1 + L2)*0.86 + L3*0.6;   // keep the elbow bent so it always looks like an arm if (d > reach) { dx *= reach/d; dy *= reach/d; d = reach; }
+    // two-link inverse kinematics to the wrist, elbow up
+    const wx = dx - L3*0.6*dx/(d || 1), wy = dy - L3*0.6*dy/(d || 1), dw = clamp(Math.hypot(wx, wy), Math.abs(L1 - L2) + 1, L1 + L2 - 1);
+    const c2 = clamp((dw*dw - L1*L1 - L2*L2)/(2*L1*L2), -1, 1), q2 = -Math.acos(c2);
+    const q1 = Math.atan2(wy, wx) - Math.atan2(L2*Math.sin(q2), L1 + L2*Math.cos(q2));
+    const k = reduce ? 1 : 0.07;
+    arm.a1 += (q1 - arm.a1)*k; arm.a2 += (q2 - arm.a2)*k; arm.grip += ((down ? 0.12 : 0.6) - arm.grip)*0.15;
+    const ex = sx + L1*Math.cos(arm.a1), ey = sy + L1*Math.sin(arm.a1);
+    const a12 = arm.a1 + arm.a2, hx = ex + L2*Math.cos(a12), hy = ey + L2*Math.sin(a12);
+    const a3 = Math.atan2(ty - hy, tx - hx), gx = hx + L3*Math.cos(a3), gy = hy + L3*Math.sin(a3);
+    const line = css('--accent'), fill = css('--card');
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    // base column
+    cx.strokeStyle = col('--line2', 0.55*alpha); cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(bx - 46, by); cx.lineTo(bx - 30, sy + 14); cx.lineTo(bx + 30, sy + 14); cx.lineTo(bx + 46, by); cx.stroke();
+    // links (thick outline, card-coloured core)
+    const link = (x1, y1, x2, y2, w) => {
+      cx.globalAlpha = 0.5*alpha; cx.strokeStyle = line; cx.lineWidth = w; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+      cx.globalAlpha = 0.9*alpha; cx.strokeStyle = fill; cx.lineWidth = w - 5; cx.stroke();
+    };
+    link(sx, sy, ex, ey, 30); link(ex, ey, hx, hy, 24); link(hx, hy, gx, gy, 16);
+    // joints
+    [[sx, sy, 17], [ex, ey, 14], [hx, hy, 10]].forEach(([x, y, r]) => {
+      cx.globalAlpha = alpha; cx.fillStyle = fill; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+      cx.globalAlpha = 0.6*alpha; cx.strokeStyle = line; cx.lineWidth = 2.5; cx.stroke();
+      cx.globalAlpha = 0.5*alpha; cx.fillStyle = line; cx.beginPath(); cx.arc(x, y, r*0.3, 0, 7); cx.fill();
+    });
+    // gripper fingers
+    const nx = -Math.sin(a3), ny = Math.cos(a3), o = 6 + arm.grip*16, f = 22;
+    cx.globalAlpha = 0.6*alpha; cx.strokeStyle = line; cx.lineWidth = 5;
+    [1, -1].forEach(s => { cx.beginPath(); cx.moveTo(gx + nx*o*s*0.6, gy + ny*o*s*0.6); cx.lineTo(gx + nx*o*s + Math.cos(a3)*f, gy + ny*o*s + Math.sin(a3)*f); cx.stroke(); });
+    // faint reach target
+    if (mouse && !reduce) { cx.globalAlpha = 0.25*alpha; cx.strokeStyle = line; cx.lineWidth = 1; cx.setLineDash([3, 5]); cx.beginPath(); cx.arc(tx, ty, 14, 0, 7); cx.stroke(); cx.setLineDash([]); }
+    cx.globalAlpha = 1;
+  }
+
+  function drawRover(alpha, now) {
+    if (alpha <= 0.01) return;
+    const doc = document.documentElement.scrollHeight - H, p = clamp((scrollY - H*0.5)/Math.max(1, doc - H*0.5), 0, 1);
+    const gy = H - 34, x = -160 + p*(W + 320), y = gy - 30, line = css('--accent'), fill = css('--card');
+    // ground
+    cx.globalAlpha = 0.35*alpha; cx.strokeStyle = css('--line2'); cx.lineWidth = 1.5; cx.setLineDash([10, 12]); cx.lineDashOffset = -scrollY*0.6;
+    cx.beginPath(); cx.moveTo(0, gy + 18); cx.lineTo(W, gy + 18); cx.stroke(); cx.setLineDash([]);
+    // trail of past positions
+    cx.globalAlpha = 0.2*alpha; cx.strokeStyle = line; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(Math.max(0, x - 400), gy + 18); cx.lineTo(x - 50, gy + 18); cx.stroke();
+    // lidar sweep from the mast
+    const mx = x + 18, my = y - 34, dir = scrollY >= lastScroll ? 0 : Math.PI;
+    if (!reduce) lidar += 0.05;
+    for (let i = 0; i < 26; i++) {
+      const a = dir - 0.9 + (i/25)*1.8 + Math.sin(lidar)*0.15, r = 120 + 60*Math.sin(i*1.7 + lidar*2);
+      cx.globalAlpha = 0.12*alpha; cx.strokeStyle = line; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(mx, my); cx.lineTo(mx + Math.cos(a)*r, my + Math.sin(a)*r*0.55); cx.stroke();
+      cx.globalAlpha = 0.45*alpha; cx.fillStyle = line; cx.beginPath(); cx.arc(mx + Math.cos(a)*r, my + Math.sin(a)*r*0.55, 1.6, 0, 7); cx.fill();
+    }
+    // belief: uncertainty ellipse about where it is
+    cx.globalAlpha = 0.35*alpha; cx.strokeStyle = css('--accent2'); cx.lineWidth = 1.5; cx.setLineDash([4, 4]);
+    cx.beginPath(); cx.ellipse(x, gy + 18, 70 + 12*Math.sin(now/700), 14, 0, 0, 7); cx.stroke(); cx.setLineDash([]);
+    // body
+    cx.globalAlpha = alpha; cx.fillStyle = fill; cx.strokeStyle = line;
+    const body = () => { cx.beginPath(); cx.roundRect(x - 56, y - 22, 112, 40, 10); };
+    body(); cx.fill(); cx.globalAlpha = 0.6*alpha; cx.lineWidth = 2.5; cx.stroke();
+    // mast + sensor head
+    cx.beginPath(); cx.moveTo(mx, y - 22); cx.lineTo(mx, my + 6); cx.stroke();
+    cx.globalAlpha = alpha; cx.fillStyle = fill; cx.beginPath(); cx.roundRect(mx - 14, my - 6, 28, 12, 5); cx.fill();
+    cx.globalAlpha = 0.6*alpha; cx.stroke();
+    cx.globalAlpha = 0.7*alpha; cx.fillStyle = line; cx.beginPath(); cx.arc(mx + (dir ? -7 : 7), my, 2.5, 0, 7); cx.fill();
+    // wheels turn with distance driven
+    wheel = (scrollY*0.6)/14;
+    [x - 34, x + 34].forEach(wx => {
+      cx.globalAlpha = alpha; cx.fillStyle = fill; cx.beginPath(); cx.arc(wx, gy + 4, 14, 0, 7); cx.fill();
+      cx.globalAlpha = 0.6*alpha; cx.strokeStyle = line; cx.lineWidth = 2.5; cx.stroke();
+      cx.lineWidth = 1.5; for (let s = 0; s < 3; s++) { const a = wheel + s*Math.PI/3*2; cx.beginPath(); cx.moveTo(wx, gy + 4); cx.lineTo(wx + Math.cos(a)*11, gy + 4 + Math.sin(a)*11); cx.stroke(); }
+    });
+    cx.globalAlpha = 1;
+  }
+
+  let raf = 0;
+  function frame(now) {
+    raf = 0;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const armA = clamp(1 - scrollY/(H*0.85), 0, 1), roverA = clamp((scrollY - H*0.55)/(H*0.5), 0, 1);
+    drawArm(armA*0.8, now); drawRover(roverA*0.75, now);   // kept subtle so text stays the focus
+    lastScroll = scrollY;
+    if (!reduce) raf = requestAnimationFrame(frame);
+  }
+  frame(performance.now());
+  if (reduce) { addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, {passive: true}); addEventListener('resize', () => requestAnimationFrame(frame)); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && !reduce) raf = requestAnimationFrame(frame); });
+  $('#theme').addEventListener('click', () => { if (reduce) requestAnimationFrame(frame); });
+})();
 
 /* ============ AI ASSISTANT ============ */
 let KB = [];
