@@ -5,13 +5,13 @@
       "id": "profile",
       "title": "Profile",
       "url": "https://github.com/Diluna98",
-      "text": "Diluna Adeesha Warnakulasuriya is a Doctoral Researcher at the University of Turku in Turku, Finland. Their research focuses on robotics, active inference and autonomous systems. Diluna builds agents that reason and act under uncertainty, and Diluna releases their research as tested, documented open-source Python software."
+      "text": "Diluna Adeesha Warnakulasuriya is a Doctoral Researcher at the University of Turku in Turku, Finland. His research focuses on robotics, active inference and autonomous systems. Diluna builds agents that reason and act under uncertainty, and Diluna releases their research as tested, documented open-source Python software."
     },
     {
       "id": "focus",
       "title": "Research focus",
       "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
-      "text": "Their core research theme is active inference: agents that minimise variational free energy to infer hidden states and select actions by expected free energy, which balances information gain (epistemic value) against preferred outcomes (pragmatic value). Diluna applies it to human-robot collaboration, human intent recognition in smart manufacturing, RSSI-based navigation, object search, and metacontrol, where an agent decides how much computation to spend on its own beliefs and plans."
+      "text": "His core research theme is active inference: agents that minimise variational free energy to infer hidden states and select actions by expected free energy, which balances information gain (epistemic value) against preferred outcomes (pragmatic value). Diluna applies it to human-robot collaboration, human intent recognition in smart manufacturing, RSSI-based navigation, object search, and metacontrol, where an agent decides how much computation to spend on its own beliefs and plans."
     },
     {
       "id": "pyaif",
@@ -59,7 +59,7 @@
       "id": "cicd",
       "title": "Engineering practice",
       "url": "https://github.com/Diluna98/ci-cd-final-project",
-      "text": "Their repositories follow software engineering practice: packaged Python projects with pyproject configuration, automated tests, GitHub Actions continuous integration, Docker, reproducible deterministic simulations, configuration files and documentation sites. Diluna completed IBM's Continuous Integration and Continuous Delivery course project, implementing a full CI/CD pipeline for a Python application."
+      "text": "His repositories follow software engineering practice: packaged Python projects with pyproject configuration, automated tests, GitHub Actions continuous integration, Docker, reproducible deterministic simulations, configuration files and documentation sites. Diluna completed IBM's Continuous Integration and Continuous Delivery course project, implementing a full CI/CD pipeline for a Python application."
     },
     {
       "id": "pub-iccre-2026",
@@ -107,7 +107,7 @@
       "id": "skills",
       "title": "Skills",
       "url": "https://github.com/Diluna98",
-      "text": "Technical skills shown in their work: Python, PyTorch, NumPy-style scientific computing, active inference, POMDPs, Bayesian inference and variational free energy, reinforcement learning including fitted Q-learning, Kalman filtering, planning under uncertainty, robotics with the Franka Emika Panda, mobile robot perception scheduling, LLM applications with Ollama, retrieval-augmented generation with hybrid BM25 and embedding search, tool-calling agents, GPU profiling and benchmarking, wireless communication, Bluetooth Low Energy, IoT, RSSI localization, wireless power transfer, Docker, CI/CD with GitHub Actions, automated testing and open-source packaging on PyPI."
+      "text": "Technical skills shown in his work: Python, PyTorch, NumPy-style scientific computing, active inference, POMDPs, Bayesian inference and variational free energy, reinforcement learning including fitted Q-learning, Kalman filtering, planning under uncertainty, robotics with the Franka Emika Panda, mobile robot perception scheduling, LLM applications with Ollama, retrieval-augmented generation with hybrid BM25 and embedding search, tool-calling agents, GPU profiling and benchmarking, wireless communication, Bluetooth Low Energy, IoT, RSSI localization, wireless power transfer, Docker, CI/CD with GitHub Actions, automated testing and open-source packaging on PyPI."
     },
     {
       "id": "contact",

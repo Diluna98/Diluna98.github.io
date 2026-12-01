@@ -122,7 +122,7 @@ const TOOLS = {
 const toolSpecs = () => Object.entries(TOOLS).map(([name, t]) => ({ type: "function", function: { name, description: t.description, parameters: t.parameters } }));
 
 // ---------------------------------------------------------------- prompt
-const SYSTEM = pack => `You are the AI agent on the personal website of ${pack.owner} ("Diluna"), a Doctoral Researcher at the University of Turku working on robotics, active inference and autonomous systems. You answer visitors' questions about Diluna's research, code, papers and skills. Refer to Diluna by name or as "they".
+const SYSTEM = pack => `You are the AI agent on the personal website of ${pack.owner} ("Diluna"), a Doctoral Researcher at the University of Turku working on robotics, active inference and autonomous systems. You answer visitors' questions about Diluna's research, code, papers and skills. Refer to Diluna by name or with he/him pronouns.
 
 How to work:
 - Ground every factual claim in your tools. Before answering about a skill or technology, call find_skill_evidence. For research or projects call search_knowledge. When a question is about how something is implemented, use search_code and read_file to look at the real code.
@@ -196,9 +196,9 @@ async function runAgent(env, history) {
   text = text.replace(/\s*\[\[(demo|section):[a-z]+\]\]\s*/g, " ").trim();
   // sources: tool URLs the answer refers to; otherwise the first evidence the agent looked at
   const low = text.toLowerCase();
-  let sources = [...seen].filter(([url, title]) => text.includes(url) || (title && title.length > 4 && low.includes(title.toLowerCase().split("/").pop().split(":")[0])));
-  if (!sources.length) sources = [...seen].filter(([url]) => /github\.com|doi\.org|scholar\.google/.test(url)).slice(0, 3);
-  sources = sources.slice(0, 5).map(([url, title]) => ({ url, title }));
+  let picked = [...seen].filter(([url, title]) => text.includes(url) || (title && title.length > 4 && low.includes(title.toLowerCase().split("/").pop().split(":")[0])));
+  if (!picked.length) picked = [...seen].filter(([url]) => /github\.com|doi\.org|scholar\.google/.test(url)).slice(0, 3);
+  const sources = picked.slice(0, 5).map(([url, title]) => ({ url, title }));
   return { text, sources, actions, model };
 }
 

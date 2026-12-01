@@ -83,7 +83,14 @@ PAPER_SKILLS = {
     "Smart manufacturing": "TechRxiv 2025 preprint on human intention inference in smart manufacturing",
     "Path planning": "ICCRE 2025 paper on energy-efficient path planning over uneven terrain",
     "Active inference": "ICCRE 2026 paper; PhD research focus",
-    "Scientific writing and publishing": "5 published papers (ICCRE, ICUMT, TechRxiv) and 3 under review (RA-L, AAMAS, ICRA)",
+    "MuJoCo simulation": "Empirically calibrated MuJoCo simulations in his current research on resource-rational robots",
+    "Embedded AI": "Current research integrates embedded AI with active inference and adaptive decision making",
+    "Hardware characterisation": "Current research includes hardware characterisation of robots and compute (energy/latency)",
+    "Energy-aware robotics": "Current research on trading off task performance, computation and energy consumption; RA-L submission on energy-efficient pedestrian awareness",
+    "Bounded rationality / resource-rational AI": "Core of his current research and the RA-L, AAMAS and ICRA submissions",
+    "Human-robot collaborative assembly": "Collaboration with VTT on a resource-rational planner for a human-robot collaborative assembly cell",
+    "Real-world robot experiments": "Physical robot experiments and real-world validation (TurtleBot, Franka Emika Panda)",
+    "Scientific writing and publishing":"5 published papers (ICCRE, ICUMT, TechRxiv) and 3 under review (RA-L, AAMAS, ICRA)",
 }
 # curated neighbours used when a skill has no direct evidence
 RELATED = {

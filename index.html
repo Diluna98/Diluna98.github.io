@@ -1403,7 +1403,7 @@ function openChat() { chat.classList.add('open'); $('#fab').style.display = 'non
 $('#fab').onclick = openChat;
 $('#close').onclick = () => { chat.classList.remove('open'); $('#fab').style.display = ''; };
 $('#modeLbl').textContent = CONFIG.AI_ENDPOINT ? 'AI agent · reads my repos, code & papers' : 'Search mode · answers cite my papers & repos';
-addMsg('bot', "Hi! I'm an AI agent that knows Diluna's papers, repositories and code. Ask about research, projects, skills (for example \"Does Diluna know ROS?\") or whether they could build something.");
+addMsg('bot', "Hi! I'm an AI agent that knows Diluna's papers, repositories and code. Ask about research, projects, skills (for example \"Does Diluna know ROS?\") or whether he could build something.");
 
 async function ask(q) {
   q = q.trim(); if (!q) return;
