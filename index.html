@@ -112,6 +112,9 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
 .card .shows b{color:var(--accent);font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .card .links{display:flex;gap:14px;font-size:13.5px}
+.card.wide{grid-column:1/-1}
+.card.wide .medias.two,.card.feature .medias.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:700px){.card.wide .medias.two,.card.feature .medias.two{grid-template-columns:1fr}}
 .card.feature{grid-column:1/-1;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card))}
 .card.hide{display:none}
 
@@ -635,7 +638,7 @@ const mediaHTML = m => {
 };
 
 $('#cards').innerHTML = PROJECTS.map(p => `
-  <article class="card${p.feature?' feature':''}" data-f="${p.f.join(' ')}">
+  <article class="card${p.feature?' feature':''}${!p.feature && p.media.some(m => m.k === 'yt') ? ' wide' : ''}" data-f="${p.f.join(' ')}">
     ${p.media.length ? `<div class="medias${p.media.length > 1 ? ' two' : ''}">${p.media.map(mediaHTML).join('')}</div>` : ''}
     <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
     <div class="ind"><b>In practice:</b> ${esc(p.ind)}</div>
