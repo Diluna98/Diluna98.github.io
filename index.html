@@ -618,7 +618,8 @@ const MEDIA = [
   [{k:'yt', id:'4YzYsFVc6bE', cap:'Active inference on a Franka Emika Panda robot, ASL Lab'},
    {k:'img', src:RAW+'python_active_inference/main/examples/learning_under_uncertainty/vfe_transition.gif', cap:'Surprise spikes when the task changes, then falls as the agent re-learns'}],
   [{k:'img', src:RAW+'active-inference-neural-metacontrol/main/artifacts/media/adaptive_search.gif', cap:'Object search: colour shows belief resolution, marker shape shows planning depth'}],
-  [{k:'img', src:RAW+'active-inference-with-meta-inference/main/docs/results/adaptive_meta_navigation.gif', cap:'Meta-inference rebuilding the source model during navigation'}],
+  [{k:'yt', id:'OqSAffcg9JU', start:0, end:0, cap:'Active inference with runtime model selection, ASL Lab UTU'},
+   {k:'img', src:RAW+'active-inference-with-meta-inference/main/docs/results/adaptive_meta_navigation.gif', cap:'Meta-inference rebuilding the source model during navigation'}],
   [{k:'img', src:RAW+'active-inference-navigation-agent/main/docs/results/active_inference_navigation.gif', cap:'Four navigation episodes towards unknown RF sources'}],
   [{k:'img', src:RAW+'rational-attention/main/docs/animation.gif', cap:'The scheduler choosing camera looks along one route'}],
   [{k:'video', src:'https://github.com/user-attachments/assets/e0fe5046-d4fb-4827-b53b-18396410d212', cap:'Demo of the research assistant and GPU workload agent'}],
@@ -628,7 +629,7 @@ const MEDIA = [
 PROJECTS.forEach((p,i) => p.media = MEDIA[i] || []);
 const mediaHTML = m => {
   const cap = `<figcaption>${esc(m.cap)}</figcaption>`;
-  if (m.k === 'yt') return `<figure class="media"><button class="yt" data-yt="${m.id}" aria-label="Play video: ${esc(m.cap)}"><img src="https://i.ytimg.com/vi/${m.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="play">▶</span></button>${cap}</figure>`;
+  if (m.k === 'yt') return `<figure class="media"><button class="yt" data-yt="${m.id}" data-start="${m.start||0}" data-end="${m.end||0}" aria-label="Play video: ${esc(m.cap)}"><img src="https://i.ytimg.com/vi/${m.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="play">▶</span></button>${cap}</figure>`;
   if (m.k === 'video') return `<figure class="media"><video src="${m.src}" controls muted playsinline preload="metadata"></video>${cap}</figure>`;
   return `<figure class="media"><button class="zoom" data-src="${m.src}" aria-label="Enlarge: ${esc(m.cap)}"><img src="${m.src}" alt="${esc(m.cap)}" loading="lazy" decoding="async"></button>${cap}</figure>`;
 };
@@ -791,7 +792,7 @@ precompute(); reset();
 $('#cards').addEventListener('click', e => {
   const z = e.target.closest('.zoom'), y = e.target.closest('.yt');
   if (z) { $('#lbImg').src = z.dataset.src; $('#lbCap').textContent = z.parentElement.querySelector('figcaption').textContent; $('#lb').showModal(); }
-  if (y) y.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${y.dataset.yt}?autoplay=1" title="Robot demo video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  if (y) y.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${y.dataset.yt}?autoplay=1${+y.dataset.start ? '&start=' + y.dataset.start : ''}${+y.dataset.end ? '&end=' + y.dataset.end : ''}" title="Robot demo video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 });
 $('#lb').addEventListener('click', () => $('#lb').close());
 
