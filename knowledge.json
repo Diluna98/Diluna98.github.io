@@ -128,6 +128,24 @@
       "text": "A recurring question in Diluna's research is how much computation a decision deserves. Neural metacontrol chooses model fidelity and planning depth at runtime to minimise task regret plus compute time, which corresponds to adaptive inference budgets or dynamic model routing. Meta-inference switches model resolution using latency and compute availability without losing state. Rational attention decides every 100 ms which detector calls to run, batched or separately, to hold an average compute budget with an adaptive compute price, a problem closely related to request batching and scheduling in model serving. The GPU workload agent adds measurement: telemetry, benchmarking and regression detection."
     },
     {
+      "id": "contact-details",
+      "title": "How to contact Diluna",
+      "url": "https://www.linkedin.com/in/diluna-adeesha/",
+      "text": "Diluna can be contacted via LinkedIn (linkedin.com/in/diluna-adeesha) or by email at adeeshadiluna@gmail.com. He lives and works in Turku, Finland."
+    },
+    {
+      "id": "phd-status",
+      "title": "Status of Diluna's doctoral studies",
+      "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
+      "text": "Diluna is a doctoral researcher at the University of Turku and expects to start writing his PhD thesis in the first half of 2027."
+    },
+    {
+      "id": "current-research",
+      "title": "What Diluna is currently working on",
+      "url": "https://github.com/Diluna98",
+      "text": "Diluna's current research focuses on resource-rational intelligence for autonomous robotic systems: how agents can adapt their computational, perceptual and planning resources under uncertainty. By integrating active inference, bounded rationality, embedded AI and adaptive decision making, he aims to build autonomous systems that achieve better trade-offs between task performance, computational efficiency and energy consumption than conventional energy-optimisation approaches. His work combines physical robot experiments, hardware characterisation, empirically calibrated MuJoCo simulations, large-scale experimental evaluation and real-world validation. He is also collaborating with VTT on a resource-rational planner for a human-robot collaborative assembly cell, which decides when it is worth gathering more information based on learned low-level success rates and their uncertainty."
+    },
+    {
       "id": "role-research",
       "title": "Where the research is used in practice: robotics and autonomy",
       "url": "https://scholar.google.com/citations?user=zKnqMwMAAAAJ&hl=en",
