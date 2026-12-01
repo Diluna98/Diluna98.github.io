@@ -399,7 +399,8 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <button class="btn" id="osPeek">Show object</button>
       </div>
       <div class="sliders" style="margin-top:16px;max-width:520px">
-        <label>Adaptive agent: refine when its belief covers less than <output id="oOsThr">35%</output> of the grid<input type="range" id="osThr" min="0.1" max="0.8" step="0.05" value="0.35"></label>
+        <label>When the adaptive agent zooms in <output id="oOsThr">belief on &lt; 35% of cells</output><input type="range" id="osThr" min="0.1" max="0.8" step="0.05" value="0.35"></label>
+        <p class="explain" style="margin:-6px 0 0;font-size:13px">The agent switches to a finer grid once its belief is concentrated on fewer than this share of its current cells. Lower values wait until it is surer, which saves compute but can zoom in too late. Higher values zoom in early, which costs more and behaves more like the fine agent.</p>
       </div>
       <div class="cmp" id="osCmp" style="grid-template-columns:1fr repeat(3,auto);margin-top:18px"></div>
       <div class="bench">
@@ -1121,7 +1122,7 @@ $('#osBench').onclick = () => {
   $('#osBenchOut').innerHTML = 'Same 40 searches for all three. ' + Object.entries(R).map(([k, r]) => `<b>${OS_LABEL[k].split(' · ')[0]}</b>: found ${r[0]}/40, ${r[0] ? (r[1]/r[0]).toFixed(1) : '–'} steps, ${fmt(r[2]/40)} compute per search`).join('. ') + '.';
   osNew(); osDraw();
 };
-$('#osThr').oninput = e => { OS_THR = +e.target.value; $('#oOsThr').textContent = Math.round(100*OS_THR) + '%'; };
+$('#osThr').oninput = e => { OS_THR = +e.target.value; $('#oOsThr').textContent = 'belief on < ' + Math.round(100*OS_THR) + '% of cells'; };
 osNew(); osDraw();
 
 /* ============ AI ASSISTANT ============ */
