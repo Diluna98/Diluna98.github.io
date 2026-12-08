@@ -60,6 +60,7 @@ TEXT_SKILLS = [  # regex over source code (case-insensitive) -> skill
     (r"tool[_ ]call|function[_ ]call", "LLM tool calling"), (r"\bdirichlet\b", "Bayesian parameter learning"),
     (r"\bfranka\b|\bpanda\b", "Franka Emika Panda robot"), (r"\bollama\b", "Ollama (local LLM serving)"),
     (r"turtlebot", "TurtleBot (real mobile robot)"), (r"\bodometry\b|nav_msgs", "Robot odometry & navigation"),
+    (r"\bmlflow\b|experiment tracking", "MLOps"), (r"remediation|incident", "AI operations: incident diagnosis and recovery"),
     (r"\bqwen", "Qwen models"), (r"embedding", "Embeddings / semantic search"), (r"\bchunk", "Document chunking"),
 ]
 FILE_SKILLS = [  # regex over path -> skill
