@@ -1506,6 +1506,7 @@ const R = {
   nav:['navigation-agent','https://github.com/Diluna98/active-inference-navigation-agent'], att:['rational-attention','https://github.com/Diluna98/rational-attention'],
   loc:['rssi-localization','https://github.com/Diluna98/rssi-localization-agent'], ci:['ci-cd project','https://github.com/Diluna98/ci-cd-final-project'],
   ops:['robotics-ai-operations','https://github.com/Diluna98/robotics-ai-operations'],
+  site:['this site\'s agent','https://github.com/Diluna98/Diluna98.github.io/tree/main/worker'],
   robot:['robot demo','https://youtu.be/4YzYsFVc6bE'], p26:['ICCRE 2026','https://doi.org/10.1109/ICCRE69951.2026.11593576'], sch:['Scholar',SCHOLAR]
 };
 // [what, how, [refs]]
@@ -1514,23 +1515,25 @@ const ROLES = [
    pitch:'LLM agents that do real engineering work: run tools, read telemetry, and explain what went wrong.',
    why:'Reliable agents need the same ingredients as my research agents: a plan, a memory of what they believe, and a sense of which action is worth its cost.',
    reqs:[
-    ['Planning, tool use and memory','A tool-calling agent that chooses diagnostic tools on a GPU machine; PyAIF provides multi-step planning and persistent belief state.',['ra','pyaif']],
-    ['Workload profiling','The agent reads GPU utilisation, memory, temperature, power and clocks, and decodes NVIDIA clock-throttle events.',['ra']],
+    ['Planning, tool use and memory','A tool-calling agent that chooses diagnostic tools on a GPU machine; PyAIF provides multi-step planning and persistent belief state; this site\'s agent searches my code and papers with five tools before answering.',['ra','pyaif','site']],
+    ['LLM serving','A local Qwen3 model served by Ollama, and an open model on Cloudflare Workers AI behind a rate-limited, origin-locked endpoint.',['ra','site']],
+    ['Workload profiling','GPU utilisation, memory, temperature, power and clocks read through NVML, including NVIDIA clock-throttle events.',['ra','ops']],
     ['Benchmarks and regression checks','Automated inference benchmarks against stored baselines, with regression detection.',['ra']],
     ['Diagnosis from logs and telemetry','Evidence-based diagnostic reports built on structured logs and GPU telemetry; automatic classification of failed GPU jobs.',['ra','ops']],
-    ['Grounded answers (RAG)','Hybrid BM25 + embedding retrieval with page-level citations, on a local Qwen3 model served by Ollama.',['ra']],
-    ['Reproducible engineering','Docker, GitHub Actions CI, packaged Python with automated tests.',['ra','ops','ci']]
+    ['Grounded answers (RAG)','Hybrid BM25 + embedding retrieval with page-level citations; a knowledge pack rebuilt weekly from my repositories, so answers cite files.',['ra','site']],
+    ['Reproducible engineering','Docker, GitHub Actions CI, packaged Python with automated tests.',['ra','ops','loc','ci']]
    ]},
   {id:'ops', t:'AI operations', s:'MLOps · reliability · recovery',
    pitch:'Keeping AI workloads running: when a GPU job fails, the system notices, explains why and proposes a safe fix.',
    why:'AI models and robots fail in practice, not in papers. I build the plumbing that makes failures visible, diagnosable and recoverable, with a person approving each fix.',
    reqs:[
     ['Job orchestration','A FastAPI control plane with a durable job queue, worker leases, heartbeats and independent CPU or GPU workers.',['ops']],
-    ['Experiment tracking','MLflow tracking of metrics and artifacts for every evaluation run.',['ops']],
+    ['Experiment tracking','MLflow tracking of metrics and artifacts for every evaluation and training run.',['ops','loc']],
+    ['Model serving','FastAPI services with health checks and prediction endpoints, loading trained model artifacts from configuration.',['ops','loc']],
     ['Incident diagnosis','Classification of recorded failures, such as CUDA out-of-memory and data-loader shared-memory errors.',['ops']],
     ['Human-approved recovery','Proposed fixes, such as a smaller batch or fewer data-loader workers, run only after operator approval and are then verified.',['ops']],
     ['Perception workloads','YOLO object-detection validation in GPU containers.',['ops']],
-    ['Tested and containerised','Docker Compose stacks with GitHub Actions on Ubuntu and Windows.',['ops']]
+    ['Tested and containerised','Docker Compose stacks with GitHub Actions on Ubuntu and Windows; Dockerised services with pytest suites in CI.',['ops','loc','ci']]
    ]},
   {id:'perf', t:'Efficient inference', s:'Compute budgets · latency · cost',
    pitch:'Spending computation where it changes the outcome, and measuring that it did.',
@@ -1539,18 +1542,19 @@ const ROLES = [
     ['Quality vs compute','Neural metacontrol minimises predicted task regret plus compute time when choosing model resolution and planning depth.',['meta']],
     ['Runtime model switching','Meta-inference swaps the task model\'s resolution using latency and compute availability, without losing state.',['mi']],
     ['Scheduling and batching under a budget','Rational attention picks among 15 batched or separate detector-call options every 100 ms to hold an average compute budget.',['att']],
-    ['Measurement first','GPU telemetry, inference benchmarking and baseline comparison.',['ra']],
-    ['Parallel evaluation','Parallel policy evaluation in PyAIF-based agents.',['nav']]
+    ['Measurement first','GPU telemetry, inference benchmarking and baseline comparison.',['ra','ops']],
+    ['Parallel and accelerated code','Parallel policy evaluation in PyAIF; parallel runs in metacontrol experiments; Numba-compiled scoring in rational attention.',['pyaif','meta','att']]
    ]},
   {id:'research', t:'Robotics & autonomy', s:'Decisions under uncertainty · HRI',
    pitch:'Robots that know what they don\'t know, and act accordingly.',
    why:'I take ideas from theory to hardware: equations in a paper, a tested library on PyPI, and a demo on a Franka Panda arm.',
    reqs:[
-    ['Planning under uncertainty','Active-inference planning over deep temporal policies with receding-horizon search.',['pyaif','nav']],
+    ['Planning under uncertainty','Active-inference planning over deep temporal policies with receding-horizon search, for navigation and object search.',['pyaif','nav','meta']],
+    ['Localisation from radio signals','RSSI-based navigation on a real robot, and neural-network position estimates compared with a trilateration baseline.',['nav','loc']],
     ['Real robots with ROS 2','ROS 2 runtimes, odometry and sensor adapters for TurtleBot navigation; active inference on a Franka Emika Panda arm.',['nav','mi','robot']],
     ['Human intent recognition','Self-supervised intent recognition for human-robot collaboration.',['p26','robot']],
     ['Reinforcement learning','Adaptive RL for energy-efficient path planning on uneven terrain; fitted Q-learning for metacontrol.',['sch','meta']],
-    ['Uncertainty estimation','Bayesian belief tracking, Kalman filters, and ensembles used conservatively.',['meta','att']],
+    ['Uncertainty estimation','Bayesian belief tracking and parameter learning, Kalman filters, and ensembles used conservatively.',['pyaif','meta','att']],
     ['Hierarchical control','A meta-level agent that manages the task agent\'s world model.',['mi']],
     ['Perception on a budget','Choosing which cameras a person detector should process on a mobile robot.',['att']]
    ]}
