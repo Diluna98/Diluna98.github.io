@@ -486,7 +486,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <div class="eyebrow">04 · Applications</div>
     <h2>Where this work is useful.</h2>
-    <p class="lead">The same questions — what to believe, what to do, how much computation to spend — come up well beyond the lab. Here's how my work connects to three areas, with the code and papers behind each.</p>
+    <p class="lead">The same questions — what to believe, what to do, how much computation to spend — come up well beyond the lab. Here's how my work connects to four areas, with the code and papers behind each.</p>
     <div class="lenses" id="lenses" role="tablist"></div>
     <div class="lens" id="lens"></div>
     <details class="glossary">
@@ -1505,6 +1505,7 @@ const R = {
   meta:['metacontrol','https://github.com/Diluna98/active-inference-neural-metacontrol'], mi:['meta-inference','https://github.com/Diluna98/active-inference-with-meta-inference'],
   nav:['navigation-agent','https://github.com/Diluna98/active-inference-navigation-agent'], att:['rational-attention','https://github.com/Diluna98/rational-attention'],
   loc:['rssi-localization','https://github.com/Diluna98/rssi-localization-agent'], ci:['ci-cd project','https://github.com/Diluna98/ci-cd-final-project'],
+  ops:['robotics-ai-operations','https://github.com/Diluna98/robotics-ai-operations'],
   robot:['robot demo','https://youtu.be/4YzYsFVc6bE'], p26:['ICCRE 2026','https://doi.org/10.1109/ICCRE69951.2026.11593576'], sch:['Scholar',SCHOLAR]
 };
 // [what, how, [refs]]
@@ -1516,9 +1517,20 @@ const ROLES = [
     ['Planning, tool use and memory','A tool-calling agent that chooses diagnostic tools on a GPU machine; PyAIF provides multi-step planning and persistent belief state.',['ra','pyaif']],
     ['Workload profiling','The agent reads GPU utilisation, memory, temperature, power and clocks, and decodes NVIDIA clock-throttle events.',['ra']],
     ['Benchmarks and regression checks','Automated inference benchmarks against stored baselines, with regression detection.',['ra']],
-    ['Diagnosis from logs and telemetry','Evidence-based diagnostic reports built on structured logs and GPU telemetry.',['ra']],
+    ['Diagnosis from logs and telemetry','Evidence-based diagnostic reports built on structured logs and GPU telemetry; automatic classification of failed GPU jobs.',['ra','ops']],
     ['Grounded answers (RAG)','Hybrid BM25 + embedding retrieval with page-level citations, on a local Qwen3 model served by Ollama.',['ra']],
-    ['Reproducible engineering','Docker, GitHub Actions CI, packaged Python with automated tests.',['ra','mi','ci']]
+    ['Reproducible engineering','Docker, GitHub Actions CI, packaged Python with automated tests.',['ra','ops','ci']]
+   ]},
+  {id:'ops', t:'AI operations', s:'MLOps · reliability · recovery',
+   pitch:'Keeping AI workloads running: when a GPU job fails, the system notices, explains why and proposes a safe fix.',
+   why:'AI models and robots fail in practice, not in papers. I build the plumbing that makes failures visible, diagnosable and recoverable, with a person approving each fix.',
+   reqs:[
+    ['Job orchestration','A FastAPI control plane with a durable job queue, worker leases, heartbeats and independent CPU or GPU workers.',['ops']],
+    ['Experiment tracking','MLflow tracking of metrics and artifacts for every evaluation run.',['ops']],
+    ['Incident diagnosis','Classification of recorded failures, such as CUDA out-of-memory and data-loader shared-memory errors.',['ops']],
+    ['Human-approved recovery','Proposed fixes, such as a smaller batch or fewer data-loader workers, run only after operator approval and are then verified.',['ops']],
+    ['Perception workloads','YOLO object-detection validation in GPU containers.',['ops']],
+    ['Tested and containerised','Docker Compose stacks with GitHub Actions on Ubuntu and Windows.',['ops']]
    ]},
   {id:'perf', t:'Efficient inference', s:'Compute budgets · latency · cost',
    pitch:'Spending computation where it changes the outcome, and measuring that it did.',
@@ -1535,6 +1547,7 @@ const ROLES = [
    why:'I take ideas from theory to hardware: equations in a paper, a tested library on PyPI, and a demo on a Franka Panda arm.',
    reqs:[
     ['Planning under uncertainty','Active-inference planning over deep temporal policies with receding-horizon search.',['pyaif','nav']],
+    ['Real robots with ROS 2','ROS 2 runtimes, odometry and sensor adapters for TurtleBot navigation; active inference on a Franka Emika Panda arm.',['nav','mi','robot']],
     ['Human intent recognition','Self-supervised intent recognition for human-robot collaboration.',['p26','robot']],
     ['Reinforcement learning','Adaptive RL for energy-efficient path planning on uneven terrain; fitted Q-learning for metacontrol.',['sch','meta']],
     ['Uncertainty estimation','Bayesian belief tracking, Kalman filters, and ensembles used conservatively.',['meta','att']],
