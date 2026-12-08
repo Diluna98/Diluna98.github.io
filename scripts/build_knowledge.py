@@ -40,6 +40,7 @@ IMPORT_SKILLS = {
     "fastapi": "FastAPI (web APIs)", "flask": "Flask (web APIs)", "requests": "HTTP clients", "httpx": "HTTP clients",
     "multiprocessing": "Parallel computing", "concurrent": "Parallel computing", "numba": "Numba (JIT acceleration)",
     "cupy": "CuPy (GPU arrays)", "networkx": "Graph algorithms (NetworkX)", "filterpy": "Kalman filtering",
+    "mlflow": "MLflow (experiment tracking)", "ultralytics": "YOLO object detection (Ultralytics)", "uvicorn": "FastAPI (web APIs)",
     "rclpy": "ROS 2", "rospy": "ROS", "nav_msgs": "ROS 2", "geometry_msgs": "ROS 2", "std_msgs": "ROS 2", "mujoco": "MuJoCo simulation", "pybullet": "PyBullet simulation",
     "typer": "Command-line tools", "click": "Command-line tools", "argparse": "Command-line tools",
     "logging": "Structured logging", "pydantic": "Data validation (Pydantic)", "sqlite3": "SQLite", "asyncio": "Async programming",

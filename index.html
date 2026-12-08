@@ -599,6 +599,9 @@ const PROJECTS = [
   {f:['ml','wireless'], t:'RSSI localization agent', u:'https://github.com/Diluna98/rssi-localization-agent',
    d:'End-to-end indoor localization: physics-based synthetic data, trilateration baselines and PyTorch regression, evaluated in metres of error.',
    s:'Clean ML workflow on noisy, physics-informed data.', tags:['PyTorch','Path-loss model','Evaluation']},
+  {f:['ml','robotics'], t:'Robotics AI operations platform', u:'https://github.com/Diluna98/robotics-ai-operations',
+   d:'A Docker-based platform for running robotics perception evaluations on a GPU: a FastAPI control plane, a durable job queue, independent GPU workers, MLflow tracking, automatic incident diagnosis and operator-approved recovery.',
+   s:'Running AI workloads reliably: failures are caught, diagnosed and recovered with a human in the loop.', tags:['Docker','FastAPI','MLflow','GPU','YOLO','CI']},
   {f:['ml'], t:'CI/CD pipeline project', u:'https://github.com/Diluna98/ci-cd-final-project',
    d:'IBM Continuous Integration & Delivery course project: automated testing, linting and pipeline definitions for a Python service.',
    s:'Engineering discipline that carries into every research repo.', tags:['CI/CD','Testing','Pipelines']}
@@ -626,6 +629,7 @@ const IND = [
   'A cost-aware scheduler that decides every 100 ms which inference calls to run, batched or separate, to hold a compute budget. The same problem as request batching in model serving.',
   'An agent for GPU workload diagnostics: a tool-calling LLM collects telemetry, benchmarks inference, compares against baselines and flags performance regressions. Plus a RAG pipeline with citations.',
   'A complete ML pipeline: data generation, classical baseline vs neural model, metric-driven evaluation, packaged inference agent.',
+  'MLOps for robotics: a GPU job queue with experiment tracking, failure classification (such as GPU memory and data-loader errors) and approval-gated fixes, verified on a real workstation.',
   'Production habits: automated tests, linting and delivery pipelines.'
 ];
 PROJECTS.forEach((p,i) => p.ind = IND[i]);
@@ -641,20 +645,22 @@ const MEDIA = [
   [{k:'img', src:RAW+'rational-attention/main/docs/animation.gif', cap:'The scheduler choosing camera looks along one route'}],
   [{k:'video', src:'https://github.com/user-attachments/assets/e0fe5046-d4fb-4827-b53b-18396410d212', cap:'Demo of the research assistant and GPU workload agent'}],
   [{k:'img', src:RAW+'rssi-localization-agent/main/docs/results/predictions.png', cap:'Predicted vs true receiver positions'}],
+  [{k:'img', src:RAW+'robotics-ai-operations/main/docs/media/architecture.gif', cap:'Architecture: API, job queue, GPU workers, tracking, diagnosis and approved recovery'},
+   {k:'video', src:RAW+'robotics-ai-operations/main/docs/media/recovery_demo.mp4', poster:RAW+'robotics-ai-operations/main/docs/media/demo_poster.png', cap:'57-second demo: a GPU job fails, is diagnosed and recovers after approval'}],
   []
 ];
 PROJECTS.forEach((p,i) => p.media = MEDIA[i] || []);
 const mediaHTML = m => {
   const cap = `<figcaption>${esc(m.cap)}</figcaption>`;
   if (m.k === 'yt') return `<figure class="media"><button class="yt" data-yt="${m.id}" data-start="${m.start||0}" data-end="${m.end||0}" aria-label="Play video: ${esc(m.cap)}"><img src="https://i.ytimg.com/vi/${m.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="play">▶</span></button>${cap}</figure>`;
-  if (m.k === 'video') return `<figure class="media"><video src="${m.src}" controls muted playsinline preload="metadata"></video>${cap}</figure>`;
+  if (m.k === 'video') return `<figure class="media"><video src="${m.src}"${m.poster ? ` poster="${m.poster}"` : ''} controls muted playsinline preload="metadata"></video>${cap}</figure>`;
   return `<figure class="media"><button class="zoom" data-src="${m.src}" aria-label="Enlarge: ${esc(m.cap)}"><img src="${m.src}" alt="${esc(m.cap)}" loading="lazy" decoding="async"></button>${cap}</figure>`;
 };
 
 // show the meta-inference card (with its video) right after PyAIF
 { const i = PROJECTS.findIndex(p => p.t === 'Active inference with meta-inference'); if (i > 1) PROJECTS.splice(1, 0, PROJECTS.splice(i, 1)[0]); }
 $('#cards').innerHTML = PROJECTS.map(p => `
-  <article class="card${p.feature?' feature':''}${!p.feature && p.media.some(m => m.k === 'yt') ? ' wide' : ''}" data-f="${p.f.join(' ')}">
+  <article class="card${p.feature?' feature':''}${!p.feature && (p.media.length > 1 || p.media.some(m => m.k === 'yt')) ? ' wide' : ''}" data-f="${p.f.join(' ')}">
     ${p.media.length ? `<div class="medias${p.media.length > 1 ? ' two' : ''}">${p.media.map(mediaHTML).join('')}</div>` : ''}
     <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
     <div class="ind"><b>In practice:</b> ${esc(p.ind)}</div>
