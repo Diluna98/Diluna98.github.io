@@ -600,8 +600,8 @@ const PROJECTS = [
    d:'End-to-end indoor localization: physics-based synthetic data, trilateration baselines and PyTorch regression, evaluated in metres of error.',
    s:'Clean ML workflow on noisy, physics-informed data.', tags:['PyTorch','Path-loss model','Evaluation']},
   {f:['ml','robotics'], t:'Robotics AI operations platform', u:'https://github.com/Diluna98/robotics-ai-operations',
-   d:'A Docker-based platform for running robotics perception evaluations on a GPU: a FastAPI control plane, a durable job queue, independent GPU workers, MLflow tracking, automatic incident diagnosis and operator-approved recovery.',
-   s:'Running AI workloads reliably: failures are caught, diagnosed and recovered with a human in the loop.', tags:['Docker','FastAPI','MLflow','GPU','YOLO','CI']},
+   d:'A Docker-based platform for running robotics AI workloads on a GPU: a FastAPI control plane, a durable job queue, independent GPU workers, MLflow tracking, incident detection and operator-approved recovery. A local LLM investigator reads the evidence and recommends what to do next, and a deterministic audit checks whether its claims are supported by the records. It also includes a single-node Slurm launcher and a fused Triton kernel with correctness and regression checks.',
+   s:'Running AI workloads reliably: failures are caught, investigated and recovered, while the agent advises and a person approves.', tags:['Docker','FastAPI','MLflow','Ollama','Slurm','Triton','YOLO','CI']},
   {f:['ml'], t:'CI/CD pipeline project', u:'https://github.com/Diluna98/ci-cd-final-project',
    d:'IBM Continuous Integration & Delivery course project: automated testing, linting and pipeline definitions for a Python service.',
    s:'Engineering discipline that carries into every research repo.', tags:['CI/CD','Testing','Pipelines']}
@@ -629,7 +629,7 @@ const IND = [
   'A cost-aware scheduler that decides every 100 ms which inference calls to run, batched or separate, to hold a compute budget. The same problem as request batching in model serving.',
   'An agent for GPU workload diagnostics: a tool-calling LLM collects telemetry, benchmarks inference, compares against baselines and flags performance regressions. Plus a RAG pipeline with citations.',
   'A complete ML pipeline: data generation, classical baseline vs neural model, metric-driven evaluation, packaged inference agent.',
-  'MLOps for robotics: a GPU job queue with experiment tracking, failure classification (such as GPU memory and data-loader errors) and approval-gated fixes, verified on a real workstation.',
+  'AI operations for robotics: a GPU job queue with experiment tracking, failure classification and approval-gated fixes, plus an advisory LLM investigator whose claims are audited against the records. Validated on a real workstation, with its limits reported.',
   'Production habits: automated tests, linting and delivery pipelines.'
 ];
 PROJECTS.forEach((p,i) => p.ind = IND[i]);
@@ -646,7 +646,8 @@ const MEDIA = [
   [{k:'video', src:'https://github.com/user-attachments/assets/e0fe5046-d4fb-4827-b53b-18396410d212', cap:'Demo of the research assistant and GPU workload agent'}],
   [{k:'img', src:RAW+'rssi-localization-agent/main/docs/results/predictions.png', cap:'Predicted vs true receiver positions'}],
   [{k:'img', src:RAW+'robotics-ai-operations/main/docs/media/architecture.gif', cap:'Architecture: API, job queue, GPU workers, tracking, diagnosis and approved recovery'},
-   {k:'video', src:RAW+'robotics-ai-operations/main/docs/media/recovery_demo.mp4', poster:RAW+'robotics-ai-operations/main/docs/media/demo_poster.png', cap:'57-second demo: a GPU job fails, is diagnosed and recovers after approval'}],
+   {k:'video', src:RAW+'robotics-ai-operations/main/docs/media/recovery_demo.mp4', poster:RAW+'robotics-ai-operations/main/docs/media/demo_poster.png', cap:'Part 1: a GPU job fails, is diagnosed and recovers after approval'},
+   {k:'video', src:RAW+'robotics-ai-operations/main/docs/media/gpu_agent_extension.mp4', cap:'Part 2: a local LLM agent investigates the failure and recommends the next step'}],
   []
 ];
 PROJECTS.forEach((p,i) => p.media = MEDIA[i] || []);
@@ -1449,11 +1450,11 @@ const SKILLS = [
   ['Computer vision / perception', /computer vision|perception|camera|detect/i, 'Budgeted person-detector scheduling across three cameras'],
   ['LLMs & generative AI', /\bllm|large language|generative|genai|gpt|claude|transformer/i, 'Local Qwen3 assistant on Ollama with tool calling'],
   ['RAG & information retrieval', /\brag\b|retrieval|\bsearch\b|embedding|vector/i, 'Hybrid BM25 + embeddings with RRF in research-assistant'],
-  ['AI agents / tool use', /agent|tool[- ]calling|agentic/i, 'GPU diagnostics agent; active-inference agents'],
+  ['AI agents / tool use', /agent|tool[- ]calling|agentic/i, 'GPU diagnostics agent; advisory LLM incident investigator with an approval boundary; this site\'s tool-using agent; active-inference agents'],
   ['GPU / performance engineering', /gpu|performance|benchmark|profil|bottleneck/i, 'GPU telemetry, inference benchmarking & regression detection'],
   ['Performance regression testing', /regression[- ]detect|performance[- ]regression|regression test|validat/i, 'Baseline comparison & automatic regression detection in research-assistant'],
   ['Observability & telemetry', /observab|telemetry|monitoring|\blogs?\b|logging/i, 'GPU telemetry collection, NVIDIA clock-event decoding, structured logging'],
-  ['Debugging & diagnostics', /debug|diagnos|troubleshoot|root[- ]cause|failure/i, 'Evidence-based diagnostic agent for GPU workloads'],
+  ['Debugging & diagnostics', /debug|diagnos|troubleshoot|root[- ]cause|failure/i, 'Evidence-based diagnostic agent for GPU workloads; incident classification and audited LLM investigation in robotics-ai-operations'],
   ['Automation', /automat/i, 'Automated benchmarking, testing and CI pipelines'],
   ['Resource-aware scheduling', /schedul|resource[- ]aware|budget|cost[- ]aware/i, 'Compute-budgeted scheduler (rational-attention); compute-aware metacontrol', 'partial'],
   ['Uncertainty estimation', /uncertainty (estimation|quantification)|calibrat|ensemble/i, 'Ensemble mean − 0.5·std for conservative decisions; Bayesian beliefs'],
@@ -1462,8 +1463,8 @@ const SKILLS = [
   ['LLM serving', /serving|vllm|sglang|tensorrt|\btgi\b|inference server/i, 'Local LLM served with Ollama; vLLM / SGLang not yet shown', 'partial'],
   ['Compute-aware inference', /compute|latency|throughput|smaller model|expensive|cost per/i, 'Neural metacontrol and meta-inference adapt model fidelity and planning depth to a compute budget at runtime'],
   ['Batching', /batching|batch size/i, 'Batched vs separate detector-call decisions in rational-attention', 'partial'],
-  ['Docker / containers', /docker|container/i, 'research-assistant Docker packaging'],
-  ['CI/CD & testing', /ci\/cd|continuous integration|ci pipeline|github actions|testing|unit test|pytest/i, 'GitHub Actions CI on research repos; IBM CI/CD project'],
+  ['Docker / containers', /docker|container/i, 'Docker Compose GPU stacks in robotics-ai-operations; Dockerised research-assistant and RSSI service'],
+  ['CI/CD & testing', /ci\/cd|continuous integration|ci pipeline|github actions|testing|unit test|pytest/i, 'GitHub Actions CI on research repos, including Docker integration tests; IBM CI/CD project'],
   ['Open source & documentation', /open[- ]source|documentation/i, 'PyAIF docs site, PyPI releases, MIT-licensed repos'],
   ['Wireless / IoT / embedded', /wireless|iot|bluetooth|\bble\b|embedded|sensor|\bedge\b/i, 'ICUMT 2022 & 2023 papers; RSSI projects'],
   ['Research & publishing', /research|publication|phd|paper|scientific/i, '5 papers at ICCRE, ICUMT and TechRxiv'],
@@ -1472,10 +1473,11 @@ const SKILLS = [
   // common requirements without public evidence yet (reported honestly as gaps)
   ['ROS / ROS 2', /\bros\b|ros ?2/i, 'ROS 2 runtime, RSSI calibration node and odometry adapters for a real TurtleBot (navigation and meta-inference repos)'], ['C++ / systems language (C, Rust, Go)', /c\+\+|systems? (programming )?language|\brust\b|golang/i, null], ['Java', /\bjava\b/i, null],
   ['Kubernetes', /kubernetes|k8s/i, null], ['Cloud (AWS / GCP / Azure)', /\baws\b|gcp|google cloud|azure|cloud/i, null],
-  ['Web front-end', /react|typescript|javascript|front[- ]end/i, null], ['SQL / databases', /\bsql\b|database|postgres/i, null],
-  ['TensorFlow / JAX', /tensorflow|\bjax\b/i, null], ['Spark / big data', /spark|hadoop|big data/i, null],
-  ['MLOps', /mlops|model deployment|kubeflow|mlflow/i, null],
-  ['Slurm / HPC clusters', /slurm|\bhpc\b|cluster/i, null], ['GPU kernels (CUDA / HIP / Triton)', /kernel|cuda|\bhip\b|rocm|triton/i, null],
+  ['Web front-end', /react|typescript|javascript|front[- ]end/i, null], ['SQL / databases', /\bsql\b|database|postgres/i, 'SQLite job and incident store in robotics-ai-operations', 'partial'],
+  ['TensorFlow / JAX', /tensorflow|\bjax\b/i, 'JAX backend in PyAIF; TensorFlow not shown', 'partial'], ['Spark / big data', /spark|hadoop|big data/i, null],
+  ['MLOps', /mlops|model deployment|kubeflow|mlflow/i, 'MLflow tracking, Dockerised model serving and GPU job orchestration (robotics-ai-operations, rssi-localization)'],
+  ['Slurm / HPC clusters', /slurm|\bhpc\b|cluster/i, 'Single-node Slurm launcher in robotics-ai-operations; no multi-node cluster yet', 'partial'],
+  ['GPU kernels (CUDA / HIP / Triton)', /kernel|cuda|\bhip\b|rocm|triton/i, 'Fused Triton kernel with correctness and regression checks; ROCm / HIP not yet shown', 'partial'],
   ['Quantization / KV-cache / speculative decoding', /quantiz|kv[- ]cache|speculative/i, null], ['Multi-GPU / distributed', /multi[- ]gpu|multi[- ]node|distributed|nccl/i, null],
   ['Compilers', /compiler/i, null]
 ];
@@ -1516,6 +1518,9 @@ const ROLES = [
    why:'Reliable agents need the same ingredients as my research agents: a plan, a memory of what they believe, and a sense of which action is worth its cost.',
    reqs:[
     ['Planning, tool use and memory','A tool-calling agent that chooses diagnostic tools on a GPU machine; PyAIF provides multi-step planning and persistent belief state; this site\'s agent searches my code and papers with five tools before answering.',['ra','pyaif','site']],
+    ['Agents wired into engineering systems','A local LLM investigator that pulls bounded evidence from the operations API, telemetry and MLflow, and recommends a fix or no further experiment. It can only choose from an allowlist, and a deterministic policy checks its choice.',['ops','ra']],
+    ['Safe autonomy boundaries','The agent advises; it cannot approve or run anything. Recovery needs a separate operator key, then the replacement job is verified.',['ops']],
+    ['Evaluating agents honestly','A deterministic audit labels each claim in an agent report as observed, supported, unsupported or contradicted; a multi-incident evaluation harness scores reports only against reviewer labels.',['ops']],
     ['LLM serving','A local Qwen3 model served by Ollama, and an open model on Cloudflare Workers AI behind a rate-limited, origin-locked endpoint.',['ra','site']],
     ['Workload profiling','GPU utilisation, memory, temperature, power and clocks read through NVML, including NVIDIA clock-throttle events.',['ra','ops']],
     ['Benchmarks and regression checks','Automated inference benchmarks against stored baselines, with regression detection.',['ra']],
@@ -1528,9 +1533,11 @@ const ROLES = [
    why:'AI models and robots fail in practice, not in papers. I build the plumbing that makes failures visible, diagnosable and recoverable, with a person approving each fix.',
    reqs:[
     ['Job orchestration','A FastAPI control plane with a durable job queue, worker leases, heartbeats and independent CPU or GPU workers.',['ops']],
+    ['Scheduler integration','A single-node Slurm launcher (controller, node and MUNGE in one container) that runs queued jobs through sbatch.',['ops']],
     ['Experiment tracking','MLflow tracking of metrics and artifacts for every evaluation and training run.',['ops','loc']],
     ['Model serving','FastAPI services with health checks and prediction endpoints, loading trained model artifacts from configuration.',['ops','loc']],
-    ['Incident diagnosis','Classification of recorded failures, such as CUDA out-of-memory and data-loader shared-memory errors.',['ops']],
+    ['Incident diagnosis','Classification of recorded failures, such as CUDA allocation failures, invalid datasets and data-loader shared-memory errors, validated on a real GPU workstation.',['ops']],
+    ['LLM-assisted investigation','A local model (via Ollama) forms evidence-based hypotheses about a failure; a claim audit flags anything the records don\'t support.',['ops','ra']],
     ['Human-approved recovery','Proposed fixes, such as a smaller batch or fewer data-loader workers, run only after operator approval and are then verified.',['ops']],
     ['Perception workloads','YOLO object-detection validation in GPU containers.',['ops']],
     ['Tested and containerised','Docker Compose stacks with GitHub Actions on Ubuntu and Windows; Dockerised services with pytest suites in CI.',['ops','loc','ci']]
@@ -1543,6 +1550,7 @@ const ROLES = [
     ['Runtime model switching','Meta-inference swaps the task model\'s resolution using latency and compute availability, without losing state.',['mi']],
     ['Scheduling and batching under a budget','Rational attention picks among 15 batched or separate detector-call options every 100 ms to hold an average compute budget.',['att']],
     ['Measurement first','GPU telemetry, inference benchmarking and baseline comparison.',['ra','ops']],
+    ['GPU kernels','A fused Triton kernel for relu(a·b + c), checked for numerical correctness before timing, with a benchmark regression check that fails on slowdowns.',['ops']],
     ['Parallel and accelerated code','Parallel policy evaluation in PyAIF; parallel runs in metacontrol experiments; Numba-compiled scoring in rational attention.',['pyaif','meta','att']]
    ]},
   {id:'research', t:'Robotics & autonomy', s:'Decisions under uncertainty · HRI',
